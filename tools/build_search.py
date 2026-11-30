@@ -31,7 +31,7 @@ def short(t, n=140):
     return t[:n]
 
 
-def build(warn, write, mods, road, branches, items, stages, classes):
+def build(warn, write, mods, road, branches, items, stages, classes, lore=()):
     out = []
     mod_name = {m['id']: m['name'] for m in mods}
     st_title = {s['id']: s['title'] for s in stages}
@@ -76,6 +76,11 @@ def build(warn, write, mods, road, branches, items, stages, classes):
         combo = key_pretty(k.get('bind'), k.get('m'))
         sub = ' · '.join(x for x in [combo or 'не призначено', mod_name.get(k.get('mod') or k.get('ns'), k.get('mod') or k.get('ns') or '')] if x)
         out.append(['k', name, sub, f"#/keys?q={name}", ' '.join([k.get('en', ''), k.get('id', '')])])
+    # сюжетний лор і бестіарій (content/lore.json)
+    for l in (lore or []):
+        sub = 'Minecraft' if l.get('mod') == 'minecraft' else mod_name.get(l.get('mod'), l.get('mod') or 'лор')
+        extra = ' '.join([short(l.get('summary'), 160), l.get('keywords', ''), ' '.join(short(x, 80) for x in (l.get('canon') or [])[:2])])
+        out.append(['l', l['title'], sub, l['href'], extra])
     kinds = {}
     for e in out: kinds[e[0]] = kinds.get(e[0], 0) + 1
     if write:

@@ -42,14 +42,15 @@ export function load() {
     getJSON('data/facts.json').catch(() => ({ facts: [] })),
     getJSON('data/guide.json').catch(() => ({})),
     getJSON('data/qicons.json').catch(() => []),
-  ]).then(async ([mods, classes, stages, roadmap, chapters, branches, meta, items, prog0, facts, guide, qicons]) => {
+    getJSON('data/lore.json').catch(() => ({ entries: [] })),
+  ]).then(async ([mods, classes, stages, roadmap, chapters, branches, meta, items, prog0, facts, guide, qicons, lore]) => {
     const progress = await resolveInitialProgress(prog0);
     initProgress(progress, roadmap);
     /** @type {Store} */
     const s = {
       mods, classes: classes.classes, roles: classes.roles, stages: stages.stages, roadmap, chapters, branches, meta, items,
       qicons: new Set(Array.isArray(qicons) ? qicons : []), names: null,
-      progress, facts: facts.facts || [], guide: guide || {},
+      progress, facts: facts.facts || [], lore: lore.entries || [], guide: guide || {},
       modById: new Map(mods.map((m) => [m.id, m])),
       classById: new Map(classes.classes.map((c) => [c.id, c])),
       stageById: new Map(stages.stages.map((x) => [x.id, x])),

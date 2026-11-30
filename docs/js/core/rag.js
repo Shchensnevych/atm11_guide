@@ -34,6 +34,7 @@ const CONCEPT_EXPANSIONS = [
   [/(?<![\p{L}\d])(не крафт\p{L}*|не працю\p{L}*|вимкнен\p{L}*|заблокован\p{L}*|чому не|краш\p{L}*|помилк\p{L}*)(?![\p{L}\d])/iu, 'fact kubejs прибрано неактивний заглушка сталь кар’єр зірка'],
   [/(?<![\p{L}\d])(сталь\p{L}*|сталев\p{L}*|steel)(?![\p{L}\d])/iu, 'fact:steel сталь сплав піч домна energizedpower enderio railcraft mffs oritech'],
   [/(?<![\p{L}\d])(зірк\p{L}*|atm star|ендгейм\p{L}*)(?![\p{L}\d])/iu, 'fact:atm_star tr_star зірка атм усемодій вібраній унобтаній творча есенція'],
+  [/(?<![\p{L}\d])(лор\p{L}*|легенд\p{L}*|історі\p{L}*|міф\p{L}*|походжен\p{L}*|бестіарі\p{L}*|хто так\p{L}*)(?![\p{L}\d])/iu, 'лор канон теорії бестіарій походження легенда'],
 ];
 
 /** Простий український/англійський стемер для токенізації пошуку. @param {string} w */
@@ -82,7 +83,7 @@ function trigramCosine(a, b) {
   return dot;
 }
 
-/** @typedef {{ id: string, kind: 'fact'|'node'|'mod'|'branch'|'chapter'|'key', title: string, stage?: string, href: string, badge: string, text: string, searchText: string, tokens: string[], tf: Map<string, number>, trigrams: Map<string, number>, mods?: string[], nodeId?: string }} RagDoc */
+/** @typedef {{ id: string, kind: 'fact'|'lore'|'node'|'mod'|'branch'|'chapter'|'key', title: string, stage?: string, href: string, badge: string, text: string, searchText: string, tokens: string[], tf: Map<string, number>, trigrams: Map<string, number>, mods?: string[], nodeId?: string }} RagDoc */
 
 /** @type {RagDoc[] | null} */
 let cachedCorpus = null;
@@ -103,6 +104,16 @@ export function buildCorpus(s) {
     add({
       id: f.id, kind: 'fact', title: f.title, stage: f.stage, href: f.href,
       badge: '⚡ Особливість збірки', text: f.text, searchText: `${f.title} ${f.text}`,
+    });
+  }
+
+  for (const l of s.lore || []) {
+    const body = [l.summary, ...(l.canon || []), l.theories?.length ? `Теорії спільноти: ${l.theories.join(' ')}` : '', l.atm11 ? `В ATM11: ${l.atm11}` : ''].filter(Boolean).join(' ');
+    add({
+      id: `lore:${l.id}`, kind: 'lore', title: l.title, href: l.href,
+      badge: '📜 Лор і бестіарій', text: body,
+      searchText: `${l.title} ${body} ${l.keywords || ''} ${l.mod || ''} ${(l.mods || []).join(' ')}`,
+      mods: l.mod !== 'minecraft' ? [l.mod, ...(l.mods || [])] : (l.mods || []),
     });
   }
 

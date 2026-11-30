@@ -5,10 +5,10 @@
  "mode": "creative",
  "mode_uk": "Творчість",
  "game_type": 1,
- "last_played": "2026-11-26 10:16",
- "last_played_ts": 1795681003,
- "updated": "2026-11-26 10:18",
- "play_hours": 31.45,
+ "last_played": "2026-11-30 19:55",
+ "last_played_ts": 1796061332,
+ "updated": "2026-11-30 19:55",
+ "play_hours": 33.54,
  "player": {
   "uuid": "832ceed6-e820-31f9-aa40-6acd5077a2ac",
   "xp_level": 8,
@@ -16,9 +16,9 @@
   "health": 20.0,
   "food_level": 20,
   "pos": [
-   750,
-   71,
-   853
+   560,
+   88,
+   717
   ],
   "dimension": "minecraft:overworld",
   "dimension_uk": "Верхній світ",

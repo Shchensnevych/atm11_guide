@@ -2003,6 +2003,12 @@
   "uk": "Хліб",
   "en": "Bread"
  },
+ "minecraft:breeze_rod": {
+  "img": "img/items/minecraft/breeze_rod.png",
+  "kind": "item",
+  "uk": "Стрижень вітреня",
+  "en": "Breeze Rod"
+ },
  "minecraft:brush": {
   "img": "img/items/minecraft/brush.png",
   "kind": "item",
@@ -2039,6 +2045,18 @@
   "uk": "Верстак",
   "en": "Crafting Table"
  },
+ "minecraft:creaking_heart": {
+  "img": "img/items/minecraft/creaking_heart.png",
+  "kind": "block",
+  "uk": "Серце скрипня",
+  "en": "Creaking Heart"
+ },
+ "minecraft:creeper_head": {
+  "img": "img/items/minecraft/creeper_head.png",
+  "kind": "approx",
+  "uk": "Голова кріпера",
+  "en": "Creeper Head"
+ },
  "minecraft:crossbow": {
   "img": "img/items/minecraft/crossbow.png",
   "kind": "item",
@@ -2068,6 +2086,24 @@
   "kind": "block",
   "uk": "Яйце дракона",
   "en": "Dragon Egg"
+ },
+ "minecraft:dragon_head": {
+  "img": "img/items/minecraft/dragon_head.png",
+  "kind": "approx",
+  "uk": "Голова дракона",
+  "en": "Dragon Head"
+ },
+ "minecraft:echo_shard": {
+  "img": "img/items/minecraft/echo_shard.png",
+  "kind": "item",
+  "uk": "Уламок відлуння",
+  "en": "Echo Shard"
+ },
+ "minecraft:elder_guardian_spawn_egg": {
+  "img": "img/items/minecraft/elder_guardian_spawn_egg.png",
+  "kind": "item",
+  "uk": "Яйце виклику стародавнього вартового",
+  "en": "Elder Guardian Spawn Egg"
  },
  "minecraft:emerald": {
   "img": "img/items/minecraft/emerald.png",
@@ -2279,6 +2315,12 @@
   "uk": "Кам'яне кайло",
   "en": "Stone Pickaxe"
  },
+ "minecraft:totem_of_undying": {
+  "img": "img/items/minecraft/totem_of_undying.png",
+  "kind": "item",
+  "uk": "Тотем безсмертя",
+  "en": "Totem of Undying"
+ },
  "minecraft:trial_key": {
   "img": "img/items/minecraft/trial_key.png",
   "kind": "item",
@@ -2291,11 +2333,23 @@
   "uk": "Породжувач випробувань",
   "en": "Trial Spawner"
  },
+ "minecraft:trident": {
+  "img": "img/items/minecraft/trident.png",
+  "kind": "approx",
+  "uk": "Тризубець",
+  "en": "Trident"
+ },
  "minecraft:vault": {
   "img": "img/items/minecraft/vault.png",
   "kind": "block",
   "uk": "Сховище",
   "en": "Vault"
+ },
+ "minecraft:warden_spawn_egg": {
+  "img": "img/items/minecraft/warden_spawn_egg.png",
+  "kind": "item",
+  "uk": "Яйце виклику боронителя",
+  "en": "Warden Spawn Egg"
  },
  "minecraft:white_banner": {
   "img": "img/items/minecraft/white_banner.png",

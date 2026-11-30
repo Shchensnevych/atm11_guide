@@ -36,10 +36,12 @@ interface ProgressData { slug: string; world: string; folder: string; default?: 
 /** Огляд глави квестів (content/chapters/<файл>.json → data/guide.json). */
 interface ChapterGuide { ov?: string; steps?: string[]; rewards?: string[]; atm?: string[]; why?: string; verify?: boolean; notes?: number }
 interface FactEntry { id: string; title: string; text: string; href: string; stage?: string; mods?: string[]; ref?: string | string[] }
+interface LoreEntry { id: string; title: string; kind: 'world' | 'boss' | 'creature' | string; mod: string; mods?: string[]; entities?: string[];
+  icons?: string[]; summary: string; canon: string[]; theories?: string[]; atm11?: string; keywords?: string; href: string; ref?: string | string[]; abs_ok?: string }
 interface NamesDict { items?: Record<string, string[]>; entities?: Record<string, string[]>; keys?: Record<string, string[]>; books?: Record<string, string[]>; dims?: Record<string, string[]>; biomes?: Record<string, string[]> }
 interface Store { mods: ModEntry[]; classes: ClassDef[]; roles: { id: string; title: string }[]; stages: StageDef[];
   roadmap: { lanes: string[]; groups?: RoadGroup[]; nodes: RoadNode[]; edges: RoadEdge[]; quest_info?: Record<string, { title: string; chapter: string }>; adv_info?: Record<string, { uk?: string; en?: string; hidden?: boolean }> };
-  chapters: { groups: any[]; chapters: any[]; links: any[] }; guide: Record<string, ChapterGuide>; branches: any[]; facts: FactEntry[]; meta: any; items: Record<string, ItemIcon>;
+  chapters: { groups: any[]; chapters: any[]; links: any[] }; guide: Record<string, ChapterGuide>; branches: any[]; facts: FactEntry[]; lore: LoreEntry[]; meta: any; items: Record<string, ItemIcon>;
   qicons: Set<string>; names?: NamesDict | null; progress?: ProgressData;
   modById: Map<string, ModEntry>; classById: Map<string, ClassDef>; stageById: Map<string, StageDef>; chapterByFile: Map<string, any>; dependents: Map<string, string[]>; }
 // Вкладка «Клавіші» (data/keys.json, tools/build_keys.py): дія = прив'язка з options.txt + ручний шар content/keys.json

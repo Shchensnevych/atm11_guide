@@ -201,8 +201,21 @@ def main():
         for a, c in b.get('links', []):
             if a not in sids or c not in sids: warn(f"branch {b['id']}: зв'язок на невідомий крок {a}→{c}")
         if b.get('chapter') and b['chapter'] not in {v[0] for v in qmap.values()}: warn(f"branch {b['id']}: невідома глава {b['chapter']}")
+    # сюжетний лор і бестіарій (content/lore.json) → docs/data/lore.json
+    lore = jload(os.path.join(CONTENT, 'lore.json'), {'entries': []})
+    ch_files = {v[0] for v in qmap.values()}
+    for l in lore.get('entries', []):
+        for k in ('id', 'title', 'kind', 'mod', 'summary', 'canon', 'href'):
+            if not l.get(k): warn(f"лор {l.get('id')}: немає поля {k}")
+        if l.get('kind') not in ('world', 'boss', 'creature'): warn(f"лор {l.get('id')}: невідомий kind {l.get('kind')}")
+        if l.get('mod') != 'minecraft' and l.get('mod') not in ids: warn(f"лор {l.get('id')}: невідомий мод {l.get('mod')}")
+        for mm in (l.get('mods') or []):
+            if mm not in ids: warn(f"лор {l.get('id')}: невідомий мод у mods[] {mm}")
+        hl = l.get('href', '')
+        if hl.startswith('#/mod/') and hl[6:] not in ids: warn(f"лор {l.get('id')}: невідомий мод у href {hl}")
+        if hl.startswith('#/chapter/') and hl.split('/')[2] not in ch_files: warn(f"лор {l.get('id')}: невідома глава у href {hl}")
     # іконки предметів (tools/extract_icons.py → raw/icons_auto.json) → docs/data/items.json: лише ті, що згадано в content/
-    for i in sorted(icon_ids(road, branches, cur)):
+    for i in sorted(icon_ids(road, branches, cur, lore)):
         if i in idb: items[i] = idb[i]
         else: warn(f'іконки {i} немає — запустіть tools/extract_icons.py')
     # факти збірки (content/facts.json) — єдине джерело для #/assistant і ШІ-компаньйона
@@ -218,7 +231,7 @@ def main():
     from refcheck import SCHEMES, refs_of
     recs = [(f"мод {m['id']} → {sy.get('mod')}", sy) for m in mods for sy in m.get('synergy', [])] + [(f"мод {m['id']} (текст)", m) for m in mods if 'ref' in m] + [(f"мод {m['id']} {f}[{i}]", {'ref': r}) for m in mods for f, d in (m.get('item_ref') or {}).items() for i, r in d.items()] + [(f"віха {n['id']}", n) for n in road.get('nodes', [])] + \
            [(f"ребро {e.get('from')}→{e.get('to')}", e) for e in road.get('edges', [])] + [(f"гілка {b['id']}/{st.get('id')}", st) for b in branches for st in b.get('steps', [])] + \
-           [(f"факт {f.get('id')}", f) for f in facts['facts']]
+           [(f"факт {f.get('id')}", f) for f in facts['facts']] + [(f"лор {l.get('id')}", l) for l in lore.get('entries', [])]
     for w, x in recs:
         if 'ref' in x and not isinstance(x['ref'], (str, list)): warn(f'{w}: ref — рядок або список рядків')
         for r in refs_of(x):
@@ -251,7 +264,7 @@ def main():
     if wg and not wg.get('vanilla'): warn('worldgen_blocks_auto.json без ванільних структур — не беру (extract_worldgen.py з клієнтським jar)'); wg = None
     stat = collections.Counter('curated' if not m['auto'] else ('auto:' + m['role']) for m in mods)
     meta = {'built': datetime.datetime.now().strftime('%Y-%m-%d %H:%M'), 'mods': len(mods), 'curated': stat['curated'],
-            'content_mods': sum(1 for m in mods if m['role'] in ('content', 'addon'))}
+            'content_mods': sum(1 for m in mods if m['role'] in ('content', 'addon')), 'lore': len(lore.get('entries', []))}
     sr = {'rows': 0}
     if '--check' not in sys.argv:
         jsave(os.path.join(DATA, 'mods.json'), mods, compact=True)
@@ -261,12 +274,13 @@ def main():
         jsave(os.path.join(DATA, 'branches.json'), branches)
         jsave(os.path.join(DATA, 'items.json'), items)
         jsave(os.path.join(DATA, 'facts.json'), facts)
-        sr = build_search.build(warn, True, mods, road, branches, items, stages.get('stages', []), classes.get('classes', []))   # G7: глобальний пошук сайту → search.json
+        jsave(os.path.join(DATA, 'lore.json'), lore)
+        sr = build_search.build(warn, True, mods, road, branches, items, stages.get('stages', []), classes.get('classes', []), lore.get('entries', []))   # G7: глобальний пошук сайту → search.json
         if wg: jsave(os.path.join(DATA, 'worldgen_blocks.json'), {'generated': wg.get('generated'), 'count': len(wg.get('blocks', [])), 'blocks': wg.get('blocks', [])}, compact=True)
         meta['fingerprint'] = fingerprint()
         jsave(os.path.join(DATA, 'meta.json'), meta)
     open(os.path.join(RAW, 'build_report.txt'), 'w', encoding='utf-8').write('\n'.join(rep) + '\n')
-    print('модів', len(mods), dict(stat), '| етапів', len(st_ids), '| вузлів карти', len(nid), '| гілок', len(branches), '| іконок', len(items), '| з можливостями', sum(1 for m in mods if m['features']),
+    print('модів', len(mods), dict(stat), '| етапів', len(st_ids), '| вузлів карти', len(nid), '| гілок', len(branches), '| лору', len(lore.get('entries', [])), '| іконок', len(items), '| з можливостями', sum(1 for m in mods if m['features']),
           f"| клавіш {ks['keys']} (конфліктів {ks['conflicts']}, можливих {ks['maybe']}, важливих непризначених {ks['imp_unbound']})",
           f"| назв {nm['items']} / істот {nm['entities']}", f"| зачарувань {en['enchantments']} (код: {en['code']})", f"| груп предметів {len(ig['groups'])} ({ig['items']} предм.)", f"| пошук {sr['rows'] if '--check' not in sys.argv else '-'}", f"| блоків генерації світу {len(wg['blocks']) if wg else 0}",
           f"| глав з оглядом {cs['guides']} (прихованих {cs['hidden']}), дописів {cs['notes']} (⚑ {cs['verify']}), німих {cs['silent']}, іконок квестів {cs['qicons']}", '| попереджень', len(rep))

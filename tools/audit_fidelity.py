@@ -217,6 +217,14 @@ for fn, g in sorted(guide.items()):
     nf = f'{D}/notes/{fn}.json'
     for qid, v in (J(nf) if os.path.exists(nf) else {}).items():
         sieve(f'{w} допис {qid}', v, ' '.join([v.get('title', ''), v.get('text', '')]), required=True, more_ev=[f'quest:{qid}'], qdesc=False, noref=NOREF_CH)
+# 7. сюжетний лор і бестіарій (content/lore.json → data/lore.json)
+lore_doc = J(f'{D}/lore.json') if os.path.exists(f'{D}/lore.json') else {'entries': []}
+for l in lore_doc.get('entries', []):
+    w = f"лор/{l['id']}"
+    full_txt = ' '.join([l.get('title', ''), l.get('summary', ''), *(l.get('canon') or []), *(l.get('theories') or []), l.get('atm11', '') or ''])
+    claim_txt = ' '.join([l.get('title', ''), l.get('summary', ''), *(l.get('canon') or []), l.get('atm11', '') or ''])
+    scan(w, full_txt)
+    sieve(w, l, claim_txt, required=True)
 # Дублікати (G6b): карта (підсумок), гілки (проходження) і довідник — різні подання й можуть спиратися на те саме джерело;
 #   звести треба той самий механізм, описаний у записах ≥2 різних модів (синергії A → B і B → A, текст A і синергія B → A) або в ≥2 фактах.
 #   Синергію партнер бачить і так: сторінка мода показує зворотні синергії (synergy_in, build_data) — другий запис не потрібен.

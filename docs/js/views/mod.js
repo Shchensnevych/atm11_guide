@@ -23,6 +23,7 @@ export function render(el, [id], s) {
   const users = s.dependents.get(id) || [];
   const addons = s.mods.filter((x) => x.parent === id).map((x) => x.id);
   const parent = m.parent ? s.modById.get(m.parent) : null;
+  const lore = (s.lore || []).filter((l) => l.mod === id);
   const c = m.counts || {};
   const keysBox = h('div');                                  // блок «Клавіші» — ліниво з data/keys.json (+ власний options.txt)
   const drawModKeys = () => {
@@ -61,6 +62,13 @@ export function render(el, [id], s) {
         x.src ? h('div.small.muted', null, 'Джерело: ', x.src) : null,
         x.ingame ? h('div.small', { style: { color: 'var(--warn)' } }, '⚑ Перевірити в грі: ', x.ingame) : null)))) : null,
     m.tips?.length ? h('div.section', null, h('h2', null, 'Поради'), h('ul', null, m.tips.map((t) => h('li', null, t)))) : null,
+    lore.length ? h('div.section', null, h('h2', null, '📜 Лор і бестіарій світу'),
+      lore.map((l) => h('div.card', { style: { marginBottom: '12px' } },
+        lore.length > 1 ? h('h3', { style: { marginBottom: '6px' } }, l.title) : null,
+        h('p', { style: { margin: '0 0 8px' } }, l.summary),
+        l.canon?.length ? h('ul', { style: { margin: '0 0 8px' } }, l.canon.map((p) => h('li', null, p))) : null,
+        l.theories?.length ? h('div.small.muted', { style: { marginTop: '6px' } }, h('strong', null, 'Теорії спільноти: '), l.theories.join(' ')) : null,
+        l.atm11 ? h('div.small.muted', { style: { marginTop: '6px' } }, h('strong', null, 'У збірці ATM11: '), l.atm11) : null))) : null,
     m.spoiler ? spoiler(h('p', null, m.spoiler)) : null,
     keysBox,
     addons.length ? h('div.section', null, h('h2', null, 'Доповнення'), modLinks(s, addons)) : null,
