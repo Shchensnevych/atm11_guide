@@ -1,4 +1,3 @@
-2 key.keyboard.o: iris:game Екран вибору пакету шейдерів | journeymap:gui Диспетчер налаштувань | inventoryhud:game Відкрити налаштування
 1 key.keyboard.space: minecraft:game Стрибок | ftbquests:gui Центрувати інтерфейс | starcatcher:game Удар у мінігрі | stellaris:vehicle Запустити ракету
 1 key.keyboard.tab: minecraft:game Список гравців | integratedterminals:gui Наступна вкладка термінала | refinedstorage:gui Фокус на рядок пошуку | craftingtweaks:gui Поповнити останнє | craftingtweaks:gui Поповнити останнє (Стос) | ftbquests:gui Наступний розділ | starcatcher:game Перемкнути накладання турніру
 1 key.keyboard.f: minecraft:game Поміняти місцями предмети в руках | journeymap:gui Стежити за гравцем | thaumaturge:held Змінити фокус жезла

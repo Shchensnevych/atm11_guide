@@ -262,9 +262,18 @@ def main():
                + (f' ({", ".join(sorted(set(hs.residual))[:8])}…)' if hs.residual else ''))
     wg = jload(os.path.join(RAW, 'worldgen_blocks_auto.json'), None)   # C6b: блоки генерації світу (tools/extract_worldgen.py) → для «моє» в компаньйоні
     if wg and not wg.get('vanilla'): warn('worldgen_blocks_auto.json без ванільних структур — не беру (extract_worldgen.py з клієнтським jar)'); wg = None
+    ores_raw = jload(os.path.join(RAW, 'ores_auto.json'), None)       # K43: генерація руд і висоти Y (tools/extract_ores.py) → docs/data/ores.json
+    if not ores_raw or not ores_raw.get('ores'):
+        warn('ores_auto.json немає або порожній — запустіть tools/extract_ores.py')
+        ores_raw = None
+    else:
+        for o in ores_raw['ores']:
+            if not o.get('id') or not o.get('name') or not o.get('spawns'):
+                warn(f"руда {o.get('id')}: неповний запис у ores_auto.json")
     stat = collections.Counter('curated' if not m['auto'] else ('auto:' + m['role']) for m in mods)
     meta = {'built': datetime.datetime.now().strftime('%Y-%m-%d %H:%M'), 'mods': len(mods), 'curated': stat['curated'],
-            'content_mods': sum(1 for m in mods if m['role'] in ('content', 'addon')), 'lore': len(lore.get('entries', []))}
+            'content_mods': sum(1 for m in mods if m['role'] in ('content', 'addon')), 'lore': len(lore.get('entries', [])),
+            'ores': len(ores_raw['ores']) if ores_raw else 0}
     sr = {'rows': 0}
     if '--check' not in sys.argv:
         jsave(os.path.join(DATA, 'mods.json'), mods, compact=True)
@@ -275,12 +284,13 @@ def main():
         jsave(os.path.join(DATA, 'items.json'), items)
         jsave(os.path.join(DATA, 'facts.json'), facts)
         jsave(os.path.join(DATA, 'lore.json'), lore)
-        sr = build_search.build(warn, True, mods, road, branches, items, stages.get('stages', []), classes.get('classes', []), lore.get('entries', []))   # G7: глобальний пошук сайту → search.json
+        if ores_raw: jsave(os.path.join(DATA, 'ores.json'), ores_raw, compact=True)
+        sr = build_search.build(warn, True, mods, road, branches, items, stages.get('stages', []), classes.get('classes', []), lore.get('entries', []), ores_raw)   # G7: глобальний пошук сайту → search.json
         if wg: jsave(os.path.join(DATA, 'worldgen_blocks.json'), {'generated': wg.get('generated'), 'count': len(wg.get('blocks', [])), 'blocks': wg.get('blocks', [])}, compact=True)
         meta['fingerprint'] = fingerprint()
         jsave(os.path.join(DATA, 'meta.json'), meta)
     open(os.path.join(RAW, 'build_report.txt'), 'w', encoding='utf-8').write('\n'.join(rep) + '\n')
-    print('модів', len(mods), dict(stat), '| етапів', len(st_ids), '| вузлів карти', len(nid), '| гілок', len(branches), '| лору', len(lore.get('entries', [])), '| іконок', len(items), '| з можливостями', sum(1 for m in mods if m['features']),
+    print('модів', len(mods), dict(stat), '| етапів', len(st_ids), '| вузлів карти', len(nid), '| гілок', len(branches), '| лору', len(lore.get('entries', [])), '| руд', len(ores_raw['ores']) if ores_raw else 0, '| іконок', len(items), '| з можливостями', sum(1 for m in mods if m['features']),
           f"| клавіш {ks['keys']} (конфліктів {ks['conflicts']}, можливих {ks['maybe']}, важливих непризначених {ks['imp_unbound']})",
           f"| назв {nm['items']} / істот {nm['entities']}", f"| зачарувань {en['enchantments']} (код: {en['code']})", f"| груп предметів {len(ig['groups'])} ({ig['items']} предм.)", f"| пошук {sr['rows'] if '--check' not in sys.argv else '-'}", f"| блоків генерації світу {len(wg['blocks']) if wg else 0}",
           f"| глав з оглядом {cs['guides']} (прихованих {cs['hidden']}), дописів {cs['notes']} (⚑ {cs['verify']}), німих {cs['silent']}, іконок квестів {cs['qicons']}", '| попереджень', len(rep))

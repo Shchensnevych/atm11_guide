@@ -5,10 +5,10 @@
  "mode": "creative",
  "mode_uk": "Творчість",
  "game_type": 1,
- "last_played": "2026-11-30 19:55",
- "last_played_ts": 1796061332,
- "updated": "2026-11-30 19:55",
- "play_hours": 33.54,
+ "last_played": "2026-12-02 13:57",
+ "last_played_ts": 1796212620,
+ "updated": "2026-12-02 13:57",
+ "play_hours": 33.57,
  "player": {
   "uuid": "832ceed6-e820-31f9-aa40-6acd5077a2ac",
   "xp_level": 8,
@@ -16,9 +16,9 @@
   "health": 20.0,
   "food_level": 20,
   "pos": [
-   560,
+   552,
    88,
-   717
+   703
   ],
   "dimension": "minecraft:overworld",
   "dimension_uk": "Верхній світ",
@@ -898,59 +898,19 @@
     "slotKind": "hotbar",
     "ns": "powah",
     "modName": "Powah"
-   },
+   }
+  ],
+  "inventory": [
    {
     "id": "thaumaturge:liquid_death_bucket",
     "uk": "Відро рідкої смерті",
     "count": 1,
-    "slot": 3,
-    "slotLabel": "Гаряча панель (слот 4)",
-    "slotKind": "hotbar",
+    "slot": 9,
+    "slotLabel": "Інвентар (слот 9)",
+    "slotKind": "inventory",
     "ns": "thaumaturge",
     "modName": "Thaumaturge"
    },
-   {
-    "id": "thaumaturge:purifying_bucket",
-    "uk": "Відро очисної рідини",
-    "count": 1,
-    "slot": 4,
-    "slotLabel": "Гаряча панель (слот 5)",
-    "slotKind": "hotbar",
-    "ns": "thaumaturge",
-    "modName": "Thaumaturge"
-   },
-   {
-    "id": "energizedpower:battery_box",
-    "uk": "Батарейний блок",
-    "count": 1,
-    "slot": 6,
-    "slotLabel": "Гаряча панель (слот 7)",
-    "slotKind": "hotbar",
-    "ns": "energizedpower",
-    "modName": "Energized Power"
-   },
-   {
-    "id": "refinedstorage:creative_controller",
-    "uk": "Творчий контролер",
-    "count": 1,
-    "slot": 7,
-    "slotLabel": "Гаряча панель (слот 8)",
-    "slotKind": "hotbar",
-    "ns": "refinedstorage",
-    "modName": "Refined Storage"
-   },
-   {
-    "id": "pipez:energy_pipe",
-    "uk": "Труба для енергії",
-    "count": 4,
-    "slot": 8,
-    "slotLabel": "Гаряча панель (слот 9)",
-    "slotKind": "hotbar",
-    "ns": "pipez",
-    "modName": "Pipez"
-   }
-  ],
-  "inventory": [
    {
     "id": "ae2:fluix_glass_cable",
     "uk": "Флюїксовий ME скляний кабель",
@@ -980,6 +940,46 @@
     "slotKind": "inventory",
     "ns": "minecraft",
     "modName": "Minecraft"
+   },
+   {
+    "id": "thaumaturge:purifying_bucket",
+    "uk": "Відро очисної рідини",
+    "count": 1,
+    "slot": 13,
+    "slotLabel": "Інвентар (слот 13)",
+    "slotKind": "inventory",
+    "ns": "thaumaturge",
+    "modName": "Thaumaturge"
+   },
+   {
+    "id": "energizedpower:battery_box",
+    "uk": "Батарейний блок",
+    "count": 1,
+    "slot": 14,
+    "slotLabel": "Інвентар (слот 14)",
+    "slotKind": "inventory",
+    "ns": "energizedpower",
+    "modName": "Energized Power"
+   },
+   {
+    "id": "refinedstorage:creative_controller",
+    "uk": "Творчий контролер",
+    "count": 1,
+    "slot": 15,
+    "slotLabel": "Інвентар (слот 15)",
+    "slotKind": "inventory",
+    "ns": "refinedstorage",
+    "modName": "Refined Storage"
+   },
+   {
+    "id": "pipez:energy_pipe",
+    "uk": "Труба для енергії",
+    "count": 4,
+    "slot": 16,
+    "slotLabel": "Інвентар (слот 16)",
+    "slotKind": "inventory",
+    "ns": "pipez",
+    "modName": "Pipez"
    },
    {
     "id": "ae2:terminal",

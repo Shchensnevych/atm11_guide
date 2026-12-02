@@ -38,10 +38,23 @@ interface ChapterGuide { ov?: string; steps?: string[]; rewards?: string[]; atm?
 interface FactEntry { id: string; title: string; text: string; href: string; stage?: string; mods?: string[]; ref?: string | string[] }
 interface LoreEntry { id: string; title: string; kind: 'world' | 'boss' | 'creature' | string; mod: string; mods?: string[]; entities?: string[];
   icons?: string[]; summary: string; canon: string[]; theories?: string[]; atm11?: string; keywords?: string; href: string; ref?: string | string[]; abs_ok?: string }
+interface OreSpawn { dim: string; dim_uk: string; y_min?: number; y_max?: number; dist?: string; y_peak?: number | number[];
+  size?: number | string; count?: number | string; rarity?: number; discard_air?: number;
+  biomes?: string | { scope: string; label: string; count: number; ids?: string[] };
+  hosts?: string[]; blocks?: string[]; special?: string[]; notes?: string[]; feature?: string; src?: string; ref?: string; }
+interface OreEntry { id: string; mod: string; mod_name: string; material: string; kind: string; name: string; en: string;
+  tag?: string; blocks: string[]; dims: string[]; spawns: OreSpawn[]; }
+interface OreDisabled { id: string; mod: string; mod_name: string; name: string; en?: string; blocks?: string[]; reason: string; src?: string; ref?: string; }
+interface OreSpecialSource { id: string; mod: string; mod_name: string; name: string; en?: string; blocks?: string[]; dim?: string; dim_uk?: string; how: string; src?: string; ref?: string; }
+interface OresData { generated?: string; meta?: { ores?: number; active_blocks?: number; spawns?: number; disabled?: number; special_sources?: number;
+  dims?: Record<string, { name: string; ores: number; y_min: number; y_max: number }>;
+  mining_layers?: { block: string; name: string; y_min: number; y_max: number }[];
+  overworld_clones_note?: string; special_labels?: Record<string, string>; };
+  ores: OreEntry[]; disabled: OreDisabled[]; special_sources: OreSpecialSource[]; }
 interface NamesDict { items?: Record<string, string[]>; entities?: Record<string, string[]>; keys?: Record<string, string[]>; books?: Record<string, string[]>; dims?: Record<string, string[]>; biomes?: Record<string, string[]> }
 interface Store { mods: ModEntry[]; classes: ClassDef[]; roles: { id: string; title: string }[]; stages: StageDef[];
   roadmap: { lanes: string[]; groups?: RoadGroup[]; nodes: RoadNode[]; edges: RoadEdge[]; quest_info?: Record<string, { title: string; chapter: string }>; adv_info?: Record<string, { uk?: string; en?: string; hidden?: boolean }> };
-  chapters: { groups: any[]; chapters: any[]; links: any[] }; guide: Record<string, ChapterGuide>; branches: any[]; facts: FactEntry[]; lore: LoreEntry[]; meta: any; items: Record<string, ItemIcon>;
+  chapters: { groups: any[]; chapters: any[]; links: any[] }; guide: Record<string, ChapterGuide>; branches: any[]; facts: FactEntry[]; lore: LoreEntry[]; oresData: OresData; meta: any; items: Record<string, ItemIcon>;
   qicons: Set<string>; names?: NamesDict | null; progress?: ProgressData;
   modById: Map<string, ModEntry>; classById: Map<string, ClassDef>; stageById: Map<string, StageDef>; chapterByFile: Map<string, any>; dependents: Map<string, string[]>; }
 // Вкладка «Клавіші» (data/keys.json, tools/build_keys.py): дія = прив'язка з options.txt + ручний шар content/keys.json

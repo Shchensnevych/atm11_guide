@@ -24,6 +24,11 @@ export function render(el, [id], s) {
   const addons = s.mods.filter((x) => x.parent === id).map((x) => x.id);
   const parent = m.parent ? s.modById.get(m.parent) : null;
   const lore = (s.lore || []).filter((l) => l.mod === id);
+  const modOres = (s.oresData?.ores || []).filter((o) => o.mod === id);
+  const modOreSpecial = (s.oresData?.special_sources || []).filter((o) => o.mod === id);
+  const modOreDisabled = (s.oresData?.disabled || []).filter((o) => o.mod === id);
+  const miningLayers = id === 'allthemodium' ? (s.oresData?.meta?.mining_layers || []) : [];
+  const hasOreSection = modOres.length > 0 || modOreSpecial.length > 0 || modOreDisabled.length > 0 || miningLayers.length > 0;
   const c = m.counts || {};
   const keysBox = h('div');                                  // блок «Клавіші» — ліниво з data/keys.json (+ власний options.txt)
   const drawModKeys = () => {
@@ -69,6 +74,7 @@ export function render(el, [id], s) {
         l.canon?.length ? h('ul', { style: { margin: '0 0 8px' } }, l.canon.map((p) => h('li', null, p))) : null,
         l.theories?.length ? h('div.small.muted', { style: { marginTop: '6px' } }, h('strong', null, 'Теорії спільноти: '), l.theories.join(' ')) : null,
         l.atm11 ? h('div.small.muted', { style: { marginTop: '6px' } }, h('strong', null, 'У збірці ATM11: '), l.atm11) : null))) : null,
+    hasOreSection ? renderModOres(s, modOres, modOreSpecial, modOreDisabled, miningLayers) : null,
     m.spoiler ? spoiler(h('p', null, m.spoiler)) : null,
     keysBox,
     addons.length ? h('div.section', null, h('h2', null, 'Доповнення'), modLinks(s, addons)) : null,
@@ -94,3 +100,61 @@ export function render(el, [id], s) {
 
 /** @param {string} k @param {any} v */
 const dt = (k, v) => [h('dt', null, k), h('dd', null, v)];
+
+/** Форматує один рядок спавну руди для сторінки мода. @param {OreSpawn} sp @param {Record<string, string>} specialLabels */
+function formatOreSpawnLine(sp, specialLabels) {
+  const parts = [];
+  if (sp.y_min != null && sp.y_max != null) {
+    let y = `Y ${sp.y_min}..${sp.y_max}`;
+    if (sp.dist === 'trapezoid' && sp.y_peak != null) {
+      y += ` (пік ${Array.isArray(sp.y_peak) ? sp.y_peak.join('..') : sp.y_peak})`;
+    } else if (sp.dist === 'biased_to_bottom' || sp.dist === 'very_biased_to_bottom') {
+      y += ' (частіше внизу)';
+    }
+    parts.push(y);
+  } else if (sp.dist === 'surface' || sp.dist === 'ocean_floor') {
+    parts.push(sp.dist === 'ocean_floor' ? 'дно водойм' : 'на поверхні');
+  }
+  if (sp.size != null) parts.push(`жила до ${sp.size}`);
+  if (sp.count != null) parts.push(`${sp.count}/чанк`);
+  else if (sp.rarity != null) parts.push(`1 з ${sp.rarity} чанків`);
+  if (sp.hosts?.length) parts.push(sp.hosts.join(', '));
+  if (sp.biomes && typeof sp.biomes !== 'string' && sp.biomes.label) parts.push(`біоми: ${sp.biomes.label}`);
+  const extra = [...(sp.special || []).map((k) => specialLabels[k] || k), ...(sp.notes || [])];
+  if (extra.length) parts.push(extra.join('; '));
+  return h('li', { style: { marginBottom: '3px' } }, h('strong', null, sp.dim_uk), ': ', parts.join(' · '));
+}
+
+/** Компактний блок «⛏️ Руди й висоти генерації» на сторінці мода (K43).
+ * @param {Store} s @param {OreEntry[]} ores @param {OreSpecialSource[]} specials @param {OreDisabled[]} disabled @param {{ block: string, name: string, y_min: number, y_max: number }[]} miningLayers */
+function renderModOres(s, ores, specials, disabled, miningLayers) {
+  const specialLabels = s.oresData?.meta?.special_labels || {};
+  const oreCard = (/** @type {OreEntry} */ o) => h('div.card', { style: { marginBottom: '8px', padding: '10px 14px' } },
+    h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' } },
+      h('strong', null, o.name),
+      o.en && o.en !== o.name ? h('span.small.muted', null, o.en) : null),
+    h('ul', { style: { margin: '4px 0 0', paddingLeft: '18px', fontSize: '0.9rem' } },
+      o.spawns.map((sp) => formatOreSpawnLine(sp, specialLabels))));
+
+  const activeBlock = ores.length > 8
+    ? [ores.slice(0, 6).map(oreCard),
+      h('details', { style: { marginTop: '6px' } },
+        h('summary', { className: 'small', style: { cursor: 'pointer', color: 'var(--accent)' } }, `Показати ще ${ores.length - 6} руд цього мода`),
+        h('div', { style: { marginTop: '8px' } }, ores.slice(6).map(oreCard)))]
+    : ores.map(oreCard);
+
+  return h('div.section', null,
+    h('h2', null, '⛏️ Руди й висоти генерації'),
+    miningLayers.length ? h('div.card', { style: { marginBottom: '10px', padding: '10px 14px' } },
+      h('div', { style: { fontWeight: '600', marginBottom: '4px' } }, 'Шари Виміру видобутку (allthemodium:mining)'),
+      h('div.small.muted', null, miningLayers.filter((l) => l.y_max > l.y_min).map((l) => `${l.name}: Y ${l.y_min}..${l.y_max}`).join(' · '))) : null,
+    ores.length ? activeBlock : null,
+    specials.length ? h('div.card', { style: { marginTop: '8px', padding: '10px 14px' } },
+      h('div', { style: { fontWeight: '600', marginBottom: '4px' } }, 'Особливі джерела руд (поза підземними жилами)'),
+      h('ul', { style: { margin: '4px 0 0', paddingLeft: '18px', fontSize: '0.9rem' } },
+        specials.map((sp) => h('li', null, h('strong', null, sp.name), ' — ', sp.how)))) : null,
+    disabled.length ? h('details', { style: { marginTop: '8px' } },
+      h('summary', { className: 'small muted', style: { cursor: 'pointer' } }, `Вимкнено у збірці ATM11 (${disabled.length})`),
+      h('ul', { className: 'small muted', style: { margin: '6px 0 0', paddingLeft: '18px' } },
+        disabled.map((d) => h('li', null, h('strong', null, d.name), ' — ', d.reason)))) : null);
+}

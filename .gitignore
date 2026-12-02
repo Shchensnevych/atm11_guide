@@ -1,4 +1,5 @@
 raw/tmp/
+_backups/
 __pycache__/
 *.pyc
 .vscode/

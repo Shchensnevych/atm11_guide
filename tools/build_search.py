@@ -31,7 +31,38 @@ def short(t, n=140):
     return t[:n]
 
 
-def build(warn, write, mods, road, branches, items, stages, classes, lore=()):
+def fmt_ore_sub(o):
+    """Короткий підпис висот руди по вимірах для глобального пошуку: 'Верхній світ Y -64..16 (пік -64) · Незер Y 0..16'."""
+    by_dim = {}
+    for sp in o.get('spawns') or []:
+        du = sp.get('dim_uk') or sp.get('dim') or ''
+        cur = by_dim.setdefault(du, {'lo': None, 'hi': None, 'peaks': [], 'spec': []})
+        if sp.get('y_min') is not None:
+            cur['lo'] = sp['y_min'] if cur['lo'] is None else min(cur['lo'], sp['y_min'])
+        if sp.get('y_max') is not None:
+            cur['hi'] = sp['y_max'] if cur['hi'] is None else max(cur['hi'], sp['y_max'])
+        pk = sp.get('y_peak')
+        if pk is not None and sp.get('dist') == 'trapezoid':
+            ps = f'{pk[0]}..{pk[1]}' if isinstance(pk, list) else str(pk)
+            if ps not in cur['peaks']: cur['peaks'].append(ps)
+        for s in (sp.get('special') or []):
+            if s not in cur['spec']: cur['spec'].append(s)
+    parts = []
+    for du, info in list(by_dim.items())[:3]:
+        s = du
+        if info['lo'] is not None and info['hi'] is not None:
+            s += f" Y {info['lo']}..{info['hi']}"
+            if info['peaks']:
+                s += f" (пік {info['peaks'][0]})"
+        elif 'surface' in info['spec'] or 'meteorite' in info['spec']:
+            s += ' (поверхня)'
+        parts.append(s)
+    if len(by_dim) > 3:
+        parts.append(f'+{len(by_dim) - 3} вим.')
+    return ' · '.join(parts)
+
+
+def build(warn, write, mods, road, branches, items, stages, classes, lore=(), ores=None):
     out = []
     mod_name = {m['id']: m['name'] for m in mods}
     st_title = {s['id']: s['title'] for s in stages}
@@ -81,6 +112,20 @@ def build(warn, write, mods, road, branches, items, stages, classes, lore=()):
         sub = 'Minecraft' if l.get('mod') == 'minecraft' else mod_name.get(l.get('mod'), l.get('mod') or 'лор')
         extra = ' '.join([short(l.get('summary'), 160), l.get('keywords', ''), ' '.join(short(x, 80) for x in (l.get('canon') or [])[:2])])
         out.append(['l', l['title'], sub, l['href'], extra])
+    # руди, висоти генерації та особливі джерела (docs/data/ores.json, K43)
+    if isinstance(ores, dict):
+        for o in ores.get('ores') or []:
+            mid = o.get('mod') or ''
+            href = f'#/mod/{mid}' if mid in mod_name else '#/chapter/getting_started'
+            sub = fmt_ore_sub(o)
+            dims_txt = ' '.join(dict.fromkeys(sp.get('dim_uk', '') for sp in (o.get('spawns') or [])))
+            extra = ' '.join([o.get('en', ''), o.get('material', ''), o.get('mod_name', ''), dims_txt, 'руда висота y генерація копати'])
+            out.append(['o', o['name'], sub, href, extra])
+        for s in ores.get('special_sources') or []:
+            mid = s.get('mod') or ''
+            href = f'#/mod/{mid}' if mid in mod_name else '#/chapter/getting_started'
+            extra = ' '.join([s.get('en', ''), s.get('mod_name', ''), short(s.get('how'), 120), 'руда генерація'])
+            out.append(['o', s['name'], short(s.get('how'), 90), href, extra])
     kinds = {}
     for e in out: kinds[e[0]] = kinds.get(e[0], 0) + 1
     if write:

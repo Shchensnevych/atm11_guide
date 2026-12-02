@@ -35,6 +35,7 @@ const CONCEPT_EXPANSIONS = [
   [/(?<![\p{L}\d])(сталь\p{L}*|сталев\p{L}*|steel)(?![\p{L}\d])/iu, 'fact:steel сталь сплав піч домна energizedpower enderio railcraft mffs oritech'],
   [/(?<![\p{L}\d])(зірк\p{L}*|atm star|ендгейм\p{L}*)(?![\p{L}\d])/iu, 'fact:atm_star tr_star зірка атм усемодій вібраній унобтаній творча есенція'],
   [/(?<![\p{L}\d])(лор\p{L}*|легенд\p{L}*|історі\p{L}*|міф\p{L}*|походжен\p{L}*|бестіарі\p{L}*|хто так\p{L}*)(?![\p{L}\d])/iu, 'лор канон теорії бестіарій походження легенда'],
+  [/(?<![\p{L}\d])(висот\p{L}*|рівень y|на якому y|глибин\p{L}*|жеод\p{L}*|жила|жил[иі]|де копат\p{L}*|де знайти руд\p{L}*)(?![\p{L}\d])/iu, 'руда висота генерація пік вимір копати жила жеода mining'],
 ];
 
 /** Простий український/англійський стемер для токенізації пошуку. @param {string} w */
@@ -83,7 +84,7 @@ function trigramCosine(a, b) {
   return dot;
 }
 
-/** @typedef {{ id: string, kind: 'fact'|'lore'|'node'|'mod'|'branch'|'chapter'|'key', title: string, stage?: string, href: string, badge: string, text: string, searchText: string, tokens: string[], tf: Map<string, number>, trigrams: Map<string, number>, mods?: string[], nodeId?: string }} RagDoc */
+/** @typedef {{ id: string, kind: 'fact'|'lore'|'ore'|'node'|'mod'|'branch'|'chapter'|'key', title: string, stage?: string, href: string, badge: string, text: string, searchText: string, tokens: string[], tf: Map<string, number>, trigrams: Map<string, number>, mods?: string[], nodeId?: string }} RagDoc */
 
 /** @type {RagDoc[] | null} */
 let cachedCorpus = null;
@@ -185,6 +186,43 @@ export function buildCorpus(s) {
       text: `${guideTxt || (c.sub ? c.sub + '.' : '')} Квестів: ${c.quests - (c.service || 0)}. ${modNames ? `Моди: ${modNames}. ` : ''}${hidTxt}`.trim(),
       searchText: `${c.title} ${c.file} ${c.sub || ''} ${modNames} ${hidTxt} ${guideTxt}`,
       mods: c.mods,
+    });
+  }
+
+  // Руди й висоти генерації (docs/data/ores.json, K43)
+  const spLabels = s.oresData?.meta?.special_labels || {};
+  for (const o of s.oresData?.ores || []) {
+    const href = s.modById.has(o.mod) ? `#/mod/${o.mod}` : '#/chapter/getting_started';
+    const spawnStrs = (o.spawns || []).map((sp) => {
+      const y = (sp.y_min != null && sp.y_max != null) ? `Y ${sp.y_min}..${sp.y_max}` : 'поверхня';
+      const pk = sp.y_peak != null && sp.dist === 'trapezoid'
+        ? ` (пік ${Array.isArray(sp.y_peak) ? sp.y_peak.join('..') : sp.y_peak})`
+        : (sp.dist === 'biased_to_bottom' ? ' (частіше внизу)' : '');
+      const bm = typeof sp.biomes === 'string' ? '' : (sp.biomes?.label ? `, біоми: ${sp.biomes.label}` : '');
+      const ex = [...(sp.special || []).map((k) => spLabels[k] || k), ...(sp.notes || [])].join('; ');
+      return `${sp.dim_uk}: ${y}${pk}${bm}${ex ? ` [${ex}]` : ''}`;
+    });
+    const text = `Мод: ${o.mod_name}. Генерація: ${spawnStrs.join(' · ')}.`;
+    // Корінь українських прикметників руд («Діамантова» → «діамант», «Ієснієва» → «ієсній», «Усемодієва» → «усемод») для точного BM25 без списків
+    const adjRoots = (o.name || '').toLowerCase().split(/\s+/)
+      .map((w) => w.replace(/(ова|єва|ева|овий|євий|евий|ове|єве|ові|єві)$/, ''))
+      .filter((w) => w.length >= 4)
+      .flatMap((w) => [w, w.endsWith('і') ? `${w}й` : ''])
+      .filter(Boolean).join(' ');
+    add({
+      id: `ore:${o.id}`, kind: 'ore', title: `${o.name} (${o.mod_name})`, href,
+      badge: '⛏️ Генерація руд', text,
+      searchText: `${o.name} ${adjRoots} ${o.en} ${o.material} ${o.mod_name} ${text} руда висота копати генерація`,
+      mods: s.modById.has(o.mod) ? [o.mod] : [],
+    });
+  }
+  for (const ss of s.oresData?.special_sources || []) {
+    const href = s.modById.has(ss.mod) ? `#/mod/${ss.mod}` : '#/chapter/getting_started';
+    add({
+      id: `ore_sp:${ss.id}`, kind: 'ore', title: `${ss.name} (${ss.mod_name})`, href,
+      badge: '⛏️ Особливе джерело руди', text: ss.how,
+      searchText: `${ss.name} ${ss.en || ''} ${ss.mod_name} ${ss.how} руда генерація`,
+      mods: s.modById.has(ss.mod) ? [ss.mod] : [],
     });
   }
 

@@ -3982,32 +3982,6 @@
   }
  },
  {
-  "id": "inventoryhud",
-  "name": "Inventory HUD+",
-  "version": "3.4.31",
-  "jar": "inventoryhud.neoforge.26.1.2-3.4.31.jar",
-  "primary": true,
-  "authors": "DmitryLovin",
-  "url": "https://www.curseforge.com/minecraft/mc-mods/inventory-hud-forge",
-  "desc_en": "This mod will show you your inventory while playing. Enjoy!",
-  "deps": [],
-  "deps_opt": [],
-  "counts": {},
-  "uk_keys": 15,
-  "books": [],
-  "guideme": false,
-  "logo": "img/mods/inventoryhud.png",
-  "world": {
-   "dims": [],
-   "structures": 0,
-   "biomes": 0,
-   "ores": 0,
-   "eggs": 0,
-   "entities": 0,
-   "bosses": []
-  }
- },
- {
   "id": "inworldrecipes",
   "name": "In World Recipes",
   "version": "2.6.1",
@@ -7040,6 +7014,32 @@
   "books": [],
   "guideme": false,
   "logo": "img/mods/routers.png",
+  "world": {
+   "dims": [],
+   "structures": 0,
+   "biomes": 0,
+   "ores": 0,
+   "eggs": 0,
+   "entities": 0,
+   "bosses": []
+  }
+ },
+ {
+  "id": "rpghud",
+  "name": "RPG-HUD",
+  "version": "3.13",
+  "jar": "[26.1.X][NeoForge] RPG-HUD 3.13.jar",
+  "primary": true,
+  "authors": "Raelzaryn",
+  "url": "",
+  "desc_en": "This mod changes the way the HUD is rendered and adds several new functionalities and styles (mainly RPG-like styles)",
+  "deps": [],
+  "deps_opt": [],
+  "counts": {},
+  "uk_keys": 0,
+  "books": [],
+  "guideme": false,
+  "logo": null,
   "world": {
    "dims": [],
    "structures": 0,

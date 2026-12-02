@@ -633,36 +633,41 @@
       "file:options.txt~key_key.inventoryessentials.dump_to_container:key.keyboard.unknown"
     ]
   },
-  "inventoryhud": {
+  "rpghud": {
     "cls": [
       "qol"
     ],
     "role": "qol",
     "features": [],
-    "uk": "HUD поверх гри: мініінвентар, броня й предмети в руках з міцністю, стріли та таймери ефектів зілля — без відкриття інвентаря.",
+    "uk": "Заміна ванільного HUD на RPG-інтерфейс із вибором стилів оформлення, числовими шкалами здоров'я, голоду й досвіду, деталями спорядження, годинником, компасом і таймерами ефектів.",
     "what": [
-      "Мініінвентар, увімкнений за замовчуванням (inventoryhud-client.toml)",
-      "Броня, головна й друга рука, стріли — з міцністю",
-      "Ефекти зілля зі смугою тривалості"
+      "Вибір стилю HUD (`hud_type`), власні кольори й позиції елементів у редакторі налаштувань",
+      "Числа на смужках здоров'я, голоду й досвіду та попередній перегляд насичення",
+      "Деталі спорядження поверх екрана: броня, міцність предметів, лічильник стріл і блоків",
+      "Ігровий годинник, компас із координатами, інспектор істот, таймери ефектів зілля та опційний лічильник FPS"
     ],
     "stage": [
       "s0"
     ],
     "tips": [
-      "`I` — увімкнути / вимкнути HUD інвентаря, `O` — налаштування (options.txt); окремі перемикачі HUD броні й ефектів — без клавіш."
+      "Власних гарячих клавіш мод не додає: відкрити меню «RPG-HUD Settings» можна через «Моди → RPG-HUD → Налаштування», а в загальних налаштуваннях можна увімкнути кнопку вгорі праворуч головного меню й меню паузи (`enable_config_button` у `config/RPG-HUD`).",
+      "Якщо годинник, компас або інспектор істот перекриваються з JourneyMap чи Jade, окремі елементи можна вимкнути або посунути в налаштуваннях RPG-HUD."
     ],
     "ref": [
-      "config:config/inventoryhud-client.toml#inventoryhud.invMini=True",
-      "config:config/inventoryhud-client.toml#inventoryhud.byDefault=True",
-      "config:config/inventoryhud-client.toml#armorhud.showArmor=True",
-      "config:config/inventoryhud-client.toml#armorhud.showOff=True",
-      "config:config/inventoryhud-client.toml#armorhud.showArrows=True",
-      "config:config/inventoryhud-client.toml#armorhud.ArmorDamage=True",
-      "config:config/inventoryhud-client.toml#potionshud.Potions=True",
-      "file:options.txt~key_key.inventoryhud.toggle:key.keyboard.i",
-      "file:options.txt~key_key.inventoryhud.openconfig:key.keyboard.o",
-      "file:options.txt~key_key.inventoryhud.togglepot:key.keyboard.unknown",
-      "file:options.txt~key_key.inventoryhud.togglearm:key.keyboard.unknown"
+      "file:config/RPG-HUD~H:hud_type=",
+      "file:config/RPG-HUD~B:enable_config_button=",
+      "file:config/RPG-HUD~B:show_numbers_health=",
+      "file:config/RPG-HUD~B:show_hunger_preview=",
+      "file:config/RPG-HUD~B:show_armor=",
+      "file:config/RPG-HUD~B:show_arrow_count=",
+      "file:config/RPG-HUD~B:show_item_durability=",
+      "file:config/RPG-HUD~B:show_block_count=",
+      "file:config/RPG-HUD~B:enable_clock=",
+      "file:config/RPG-HUD~B:enable_compass_coordinates=",
+      "file:config/RPG-HUD~B:enable_entity_inspect=",
+      "file:config/RPG-HUD~B:status_time=",
+      "file:config/RPG-HUD~B:enable_fps=",
+      "jarfile:[26.1.X][NeoForge] RPG-HUD 3.13.jar!assets/rpghud/lang/en_us.json~RPG-HUD Settings"
     ]
   },
   "trashslot": {

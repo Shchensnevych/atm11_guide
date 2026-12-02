@@ -9,9 +9,9 @@ import { tokenize, stemUk } from '../core/rag.js';
 /** вид → [заголовок групи, піктограма, вага] */
 const KIND = {
   m: ['Моди', '🧩', 1.3], n: ['Віхи дорожньої карти', '🗺', 1.25], b: ['Гілки', '🌿', 1.2], l: ['Лор і бестіарій', '📜', 1.18],
-  c: ['Глави квестів', '📚', 1.15], q: ['Квести', '📜', 1], i: ['Предмети', '◆', 0.9], k: ['Клавіші', '⌨', 0.9],
+  o: ['Руди й висоти', '⛏️', 1.16], c: ['Глави квестів', '📚', 1.15], q: ['Квести', '📜', 1], i: ['Предмети', '◆', 0.9], k: ['Клавіші', '⌨', 0.9],
 };
-const PER_KIND = { q: 8, k: 6, i: 6 };
+const PER_KIND = { o: 6, q: 8, k: 6, i: 6 };
 
 /** @typedef {{ k: string, t: string, sub: string, href: string, tl: string, id: string, tt: string[], xt: string[] }} SRow */
 /** @type {Promise<SRow[]> | null} */
@@ -71,7 +71,7 @@ export function searchRows(rows, q) {
 
 /** Поле пошуку в шапці. @param {HTMLElement} box */
 export function mountSearch(box) {
-  const input = /** @type {HTMLInputElement} */ (h('input.gs-input', { type: 'search', placeholder: 'Пошук: моди, квести, предмети, клавіші…', 'aria-label': 'Пошук по путівнику', autocomplete: 'off', spellcheck: false }));
+  const input = /** @type {HTMLInputElement} */ (h('input.gs-input', { type: 'search', placeholder: 'Пошук: моди, руди, квести, предмети, клавіші…', 'aria-label': 'Пошук по путівнику', autocomplete: 'off', spellcheck: false }));
   const drop = h('div.gs-drop', { role: 'listbox', hidden: true });
   mount(box, h('span.gs-ic', { 'aria-hidden': 'true' }, '🔍'), input, drop);
   let active = -1;
