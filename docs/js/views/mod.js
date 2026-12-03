@@ -10,7 +10,8 @@ import { hiddenWhy } from '../core/fmt.js';
 import { loadKeys, syncBridgeOptions, getActiveBridgeBase, analyze } from '../core/keys-model.js';
 import { modKeysBlock } from '../components/keys-list.js';
 import { getModBackTarget } from '../core/view-state.js';
-import { buildOreChartCard, buildDimensionChartCard, oreChartAccordion } from '../components/ore-chart.js';
+import { buildOreChartCard, buildDimensionChartCard, oreChartAccordion, renderSpawnSummaryBlock } from '../components/ore-chart.js';
+import { itemIconUrl } from '../core/store.js';
 
 /** @param {HTMLElement} el @param {string[]} p @param {Store} s */
 export function render(el, [id], s) {
@@ -75,7 +76,7 @@ export function render(el, [id], s) {
         l.canon?.length ? h('ul', { style: { margin: '0 0 8px' } }, l.canon.map((p) => h('li', null, p))) : null,
         l.theories?.length ? h('div.small.muted', { style: { marginTop: '6px' } }, h('strong', null, 'Теорії спільноти: '), l.theories.join(' ')) : null,
         l.atm11 ? h('div.small.muted', { style: { marginTop: '6px' } }, h('strong', null, 'У збірці ATM11: '), l.atm11) : null))) : null,
-    hasOreSection ? renderModOres(s, modOres, modOreSpecial, modOreDisabled, miningLayers) : null,
+    hasOreSection ? renderModOres(s, id, modOres, modOreSpecial, modOreDisabled, miningLayers) : null,
     m.spoiler ? spoiler(h('p', null, m.spoiler)) : null,
     keysBox,
     addons.length ? h('div.section', null, h('h2', null, 'Доповнення'), modLinks(s, addons)) : null,
@@ -102,35 +103,22 @@ export function render(el, [id], s) {
 /** @param {string} k @param {any} v */
 const dt = (k, v) => [h('dt', null, k), h('dd', null, v)];
 
-/** Форматує один рядок спавну руди для сторінки мода. @param {OreSpawn} sp @param {Record<string, string>} specialLabels */
-function formatOreSpawnLine(sp, specialLabels) {
-  const parts = [];
-  if (sp.y_min != null && sp.y_max != null) {
-    let y = `Y ${sp.y_min}..${sp.y_max}`;
-    if (sp.dist === 'trapezoid' && sp.y_peak != null) {
-      y += ` (пік ${Array.isArray(sp.y_peak) ? sp.y_peak.join('..') : sp.y_peak})`;
-    } else if (sp.dist === 'biased_to_bottom' || sp.dist === 'very_biased_to_bottom') {
-      y += ' (частіше внизу)';
-    }
-    parts.push(y);
-  } else if (sp.dist === 'surface' || sp.dist === 'ocean_floor') {
-    parts.push(sp.dist === 'ocean_floor' ? 'дно водойм' : 'на поверхні');
-  }
-  if (sp.size != null) parts.push(`жила до ${sp.size}`);
-  if (sp.count != null) parts.push(`${sp.count}/чанк`);
-  else if (sp.rarity != null) parts.push(`1 з ${sp.rarity} чанків`);
-  if (sp.hosts?.length) parts.push(sp.hosts.join(', '));
-  if (sp.biomes && typeof sp.biomes !== 'string' && sp.biomes.label) parts.push(`біоми: ${sp.biomes.label}`);
-  const extra = [...(sp.special || []).map((k) => specialLabels[k] || k), ...(sp.notes || [])];
-  if (extra.length) parts.push(extra.join('; '));
-  return h('li', { style: { marginBottom: '3px' } }, h('strong', null, sp.dim_uk), ': ', parts.join(' · '));
-}
-
-/** Компактний блок «⛏️ Руди й висоти генерації» на сторінці мода (K43).
- * @param {Store} s @param {OreEntry[]} ores @param {OreSpecialSource[]} specials @param {OreDisabled[]} disabled @param {{ block: string, name: string, y_min: number, y_max: number }[]} miningLayers */
-function renderModOres(s, ores, specials, disabled, miningLayers) {
+/** Компактний блок «⛏️ Руди й висоти генерації» на сторінці мода (K43 / K44).
+ * @param {Store} s @param {string} modId @param {OreEntry[]} ores @param {OreSpecialSource[]} specials @param {OreDisabled[]} disabled @param {{ block: string, name: string, y_min: number, y_max: number }[]} miningLayers */
+function renderModOres(s, modId, ores, specials, disabled, miningLayers) {
   const oresMeta = s.oresData?.meta;
-  const specialLabels = oresMeta?.special_labels || {};
+  const oreIcon = (/** @type {string[] | undefined} */ blocks) => {
+    const list = blocks || [];
+    const skip = ['deepslate', 'nether', 'end_', 'other_', 'undershale', 'dreadrock', 'blackstone', 'slate_', '_natural'];
+    for (const b of list) {
+      if (!skip.some((v) => (b.split(':')[1] || b).includes(v))) {
+        const u = itemIconUrl(s, b);
+        if (u) return u;
+      }
+    }
+    for (const b of list) { const u = itemIconUrl(s, b); if (u) return u; }
+    return null;
+  };
 
   // Загальна карта висот усіх руд цього мода по його вимірах (коли руд ≥ 3)
   let overviewChart = null;
@@ -145,29 +133,54 @@ function renderModOres(s, ores, specials, disabled, miningLayers) {
   }
 
   const oreCard = (/** @type {OreEntry} */ o) => {
-    const chartSlot = h('div');
+    const cardData = buildOreChartCard(o, oresMeta);
+    const dims = cardData?.dimensions || [];
+    let activeDimIdx = 0;
     let opened = false;
+    const dimsBar = h('div.mod-ore-dims');
+    const summarySlot = h('div');
+    const chartSlot = h('div', { style: { marginTop: '8px' } });
+
+    const drawChart = () => {
+      if (!opened || !cardData) { mount(chartSlot); return; }
+      const c = buildOreChartCard(o, oresMeta, { preferredDim: dims[activeDimIdx]?.dimId || null });
+      mount(chartSlot, c ? oreChartAccordion([c], { autoOpen: true, headless: true, hideSpawns: true, hideDimTabs: true, orientation: 'horizontal' }) : null);
+    };
+
+    const drawDimContent = () => {
+      const dim = dims[activeDimIdx] || dims[0];
+      if (dims.length > 1) {
+        mount(dimsBar, dims.map((/** @type {any} */ d, /** @type {number} */ i) => h(`button.mod-ore-dim-pill${i === activeDimIdx ? '.is-active' : ''}`, {
+          type: 'button',
+          onclick: () => { activeDimIdx = i; drawDimContent(); if (opened) drawChart(); },
+        }, d.name)));
+      } else if (dim) {
+        mount(dimsBar, h('span.mod-ore-dim-tag', null, dim.name));
+      }
+      mount(summarySlot, dim?.spawnSummary ? renderSpawnSummaryBlock(dim.spawnSummary, { compact: true }) : null);
+    };
+    drawDimContent();
+
     const btn = h('button.mod-ore-chart-btn', {
       type: 'button',
       onclick: () => {
         opened = !opened;
         btn.textContent = opened ? 'Сховати графік' : 'Графік Y';
-        if (opened) {
-          const card = buildOreChartCard(o, oresMeta);
-          mount(chartSlot, card ? oreChartAccordion([card], { autoOpen: true, headless: true }) : null);
-        } else {
-          mount(chartSlot);
-        }
+        drawChart();
       },
     }, 'Графік Y');
 
-    return h('div.card', { style: { marginBottom: '8px', padding: '10px 14px' } },
-      h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' } },
+    const ic = oreIcon(o.blocks);
+    return h('div.card', { style: { marginBottom: '10px', padding: '11px 14px' } },
+      h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' } },
+        ic ? h('img', { src: ic, alt: '', width: 22, height: 22, loading: 'lazy', style: { imageRendering: 'pixelated' } }) : null,
         h('strong', null, o.name),
         o.en && o.en !== o.name ? h('span.small.muted', null, o.en) : null,
-        btn),
-      h('ul', { style: { margin: '4px 0 0', paddingLeft: '18px', fontSize: '0.9rem' } },
-        o.spawns.map((sp) => formatOreSpawnLine(sp, specialLabels))),
+        h('span.mod-ore-actions', null,
+          h('a.small', { href: `#/ores?ore=${encodeURIComponent(o.id)}` }, 'В Атласі →'),
+          btn)),
+      dimsBar,
+      summarySlot,
       chartSlot);
   };
 
@@ -179,7 +192,9 @@ function renderModOres(s, ores, specials, disabled, miningLayers) {
     : ores.map(oreCard);
 
   return h('div.section', null,
-    h('h2', null, '⛏️ Руди й висоти генерації'),
+    h('div', { style: { display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' } },
+      h('h2', null, '⛏️ Руди й висоти генерації'),
+      ores.length ? h('a.small', { href: `#/ores?mod=${encodeURIComponent(modId)}` }, 'Відкрити в Атласі руд →') : null),
     miningLayers.length ? h('div.card', { style: { marginBottom: '10px', padding: '10px 14px' } },
       h('div', { style: { fontWeight: '600', marginBottom: '4px' } }, 'Шари Виміру видобутку (allthemodium:mining)'),
       h('div.small.muted', null, miningLayers.filter((l) => l.y_max > l.y_min).map((l) => `${l.name}: Y ${l.y_min}..${l.y_max}`).join(' · '))) : null,

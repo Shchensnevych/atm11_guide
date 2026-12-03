@@ -13,7 +13,7 @@
 # Джерела (перше знайдене перемагає): minecraft/kubejs/assets → jar модів → клієнтський jar Minecraft (common.CLIENT_JARS).
 import os, sys, glob, zipfile, json, io, re, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import MODS, MC, UA, RAW, DOCS, CONTENT, CLIENT_JARS, jload, jsave, quest_item_ids
+from common import MODS, MC, UA, RAW, DOCS, CONTENT, CLIENT_JARS, jload, jsave, quest_item_ids, ore_icon_ids
 from PIL import Image, ImageDraw
 
 OUT = os.path.join(DOCS, 'img', 'items'); S = 128; FINAL = 64          # малюємо 128 px → зменшуємо до 64 (згладжені краї)
@@ -351,6 +351,7 @@ def wanted():
     for f in glob.glob(os.path.join(CONTENT, '**', '*.json'), recursive=True): walk(jload(f, {}))
     for f in glob.glob(os.path.join(DOCS, 'data', 'progress', '*.json')):
         ids.update(x for x in (((jload(f, {}) or {}).get('items') or {}).get('names') or {}) if re.match(r'^[a-z0-9_.-]+:[a-z0-9_/.-]+$', str(x)))
+    ids.update(ore_icon_ids())
     return ids
 
 def quest_ids():

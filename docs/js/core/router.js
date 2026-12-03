@@ -15,6 +15,7 @@ const ROUTES = [
   [/^#\/branches$/, 'branches', 'branches'],
   [/^#\/branch\/([\w-]+)$/, 'branch', 'branches'],
   [/^#\/synergy$/, 'synergy', 'synergy'],
+  [/^#\/ores$/, 'ores', 'ores'],
   [/^#\/keys$/, 'keys', 'keys'],
   [/^#\/assistant$/, 'assistant', 'assistant'],
 ];

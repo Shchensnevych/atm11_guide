@@ -258,6 +258,10 @@
   touch-action: none;
 }
 
+.soc-svg.soc-svg-horiz {
+  max-width: 780px;
+}
+
 .soc-st-bedrock { fill: var(--muted); fill-opacity: 0.52; }
 .soc-st-void { fill: var(--x-held); fill-opacity: 0.30; }
 .soc-st-end_stone { fill: var(--accent); fill-opacity: 0.34; }
@@ -486,9 +490,56 @@
   flex-shrink: 0;
   font-size: 0.78rem;
   font-weight: 550;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.soc-dim-name-txt {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  min-width: 0;
+}
+
+.soc-dim-ic {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.soc-mini-strata {
+  display: block;
+  width: 100%;
+  height: 14px;
+}
+
+.soc-row-detail-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.soc-open-btn {
+  padding: 2px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg-2));
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.soc-open-btn:hover {
+  background: color-mix(in srgb, var(--accent) 24%, var(--bg-2));
 }
 
 .soc-dim-name.is-head {
@@ -562,8 +613,14 @@
   background: var(--panel-2);
 }
 
-.mod-ore-chart-btn {
+.mod-ore-actions {
   margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mod-ore-chart-btn {
   padding: 2px 8px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--line);
@@ -578,4 +635,288 @@
 .mod-ore-chart-btn:hover {
   border-color: var(--accent);
   background: var(--panel-2);
+}
+
+/* ============================================================================
+   ПАМ'ЯТКА ШАХТАРЯ + МІНІ-ТАБЛИЧКА ЖИЛ (K44 Варіант 1: #/ores, #/mod, #/assistant)
+   Лише токени теми (0 сирих hex, без перевизначень)
+   ============================================================================ */
+.soc-sp-block {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.soc-sp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+
+.soc-sp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--text);
+  max-width: 100%;
+}
+
+.soc-sp-chip-k {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.soc-sp-chip-v {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.soc-sp-chip.is-warn {
+  background: color-mix(in srgb, var(--warn) 14%, var(--panel));
+  border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+  color: var(--warn);
+}
+
+.soc-sp-chip.is-warn .soc-sp-chip-k,
+.soc-sp-chip.is-warn .soc-sp-chip-v {
+  color: var(--warn);
+}
+
+.soc-sp-chip.is-accent {
+  background: color-mix(in srgb, var(--accent) 14%, var(--panel));
+  border-color: color-mix(in srgb, var(--accent) 44%, transparent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.soc-sp-chip.is-info {
+  background: color-mix(in srgb, var(--link) 12%, var(--panel));
+  border-color: color-mix(in srgb, var(--link) 38%, transparent);
+  color: var(--link);
+}
+
+.soc-sp-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line-2);
+  font-size: 0.8rem;
+  line-height: 1.42;
+  color: var(--text);
+}
+
+.soc-sp-tip.is-warn {
+  background: color-mix(in srgb, var(--warn) 10%, var(--bg-2));
+  border-color: color-mix(in srgb, var(--warn) 32%, var(--line));
+  border-left-color: var(--warn);
+}
+
+.soc-sp-tip.is-info {
+  background: color-mix(in srgb, var(--link) 9%, var(--bg-2));
+  border-color: color-mix(in srgb, var(--link) 32%, var(--line));
+  border-left-color: var(--link);
+}
+
+.soc-sp-tip-ico {
+  flex-shrink: 0;
+  font-size: 0.84rem;
+  line-height: 1.35;
+  color: var(--accent);
+}
+
+.soc-sp-tip.is-warn .soc-sp-tip-ico { color: var(--warn); }
+.soc-sp-tip.is-info .soc-sp-tip-ico { color: var(--link); }
+
+.soc-sp-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+}
+
+.soc-sp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.79rem;
+  line-height: 1.32;
+}
+
+.soc-sp-table th {
+  text-align: left;
+  padding: 5px 8px;
+  font-size: 0.69rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.soc-sp-table td {
+  padding: 6px 8px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  color: var(--text);
+  vertical-align: middle;
+}
+
+.soc-sp-table tbody tr:first-child td {
+  border-top: none;
+}
+
+.soc-sp-table tbody tr:hover td {
+  background: var(--panel-hover);
+}
+
+.soc-sp-table th.is-num,
+.soc-sp-table td.is-num {
+  text-align: right;
+  font-family: var(--mono);
+  white-space: nowrap;
+}
+
+.soc-sp-table th.is-air,
+.soc-sp-table td.is-air {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.soc-sp-y {
+  font-family: var(--mono);
+  font-weight: 650;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.soc-sp-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.soc-sp-sub-host {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.soc-sp-sub-biome {
+  font-size: 0.69rem;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--warn) 14%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--warn) 38%, transparent);
+  color: var(--warn);
+}
+
+.soc-sp-dist {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.soc-sp-dist-ic {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.soc-sp-dist.is-peak .soc-sp-dist-ic,
+.soc-sp-dist.is-bottom .soc-sp-dist-ic {
+  color: var(--accent);
+}
+
+.soc-sp-dist.is-surface .soc-sp-dist-ic {
+  color: var(--ok);
+}
+
+.soc-sp-air {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.soc-sp-air.is-ok {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
+}
+
+.soc-sp-air.is-warn {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 14%, transparent);
+}
+
+.soc-sp-air.is-buried {
+  color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--bad) 36%, transparent);
+}
+
+.soc-sp-block.is-compact { gap: 5px; }
+.soc-sp-block.is-compact .soc-sp-tip { padding: 5px 8px; font-size: 0.76rem; }
+.soc-sp-block.is-compact .soc-sp-table { font-size: 0.75rem; }
+.soc-sp-block.is-compact .soc-sp-table th,
+.soc-sp-block.is-compact .soc-sp-table td { padding: 4px 6px; }
+
+/* Компактні вкладки вимірів на картці руди у #/mod/<id> */
+.mod-ore-dims {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 6px 0 7px;
+}
+
+.mod-ore-dim-pill {
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.mod-ore-dim-pill:hover {
+  border-color: var(--line-2);
+  color: var(--text);
+}
+
+.mod-ore-dim-pill.is-active {
+  background: color-mix(in srgb, var(--accent) 16%, var(--panel));
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.mod-ore-dim-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 600;
 }

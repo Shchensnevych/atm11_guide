@@ -72,6 +72,8 @@ export function getModBackTarget() {
   if (base.startsWith('#/branch/')) return { href: base, label: '← До гілки прогресу' };
   if (base.startsWith('#/branches')) return { href: '#/branches', label: '← До гілок' };
   if (base.startsWith('#/keys')) return { href: '#/keys', label: '← До клавіш' };
+  if (base.startsWith('#/ores')) return { href: h, label: '← До атласу руд' };
+  if (base.startsWith('#/synergy')) return { href: h, label: '← До мапи синергій' };
   if (base.startsWith('#/assistant')) return { href: '#/assistant', label: '← До помічника' };
   if (base === '#/' || base === '#') return { href: '#/', label: '← На головну' };
   return { href: '#/mods', label: '← До списку модів' };

@@ -2,7 +2,7 @@
 # Вихід: mods.json (усі моди: авто + ручне), enchantments.json (K19, build_enchantments.py), item_groups.json (K20, build_item_groups.py), search.json (build_search.py, G7), keys.json (build_keys.py), guide.json + notes/ + qicons.json (build_chapters.py), classes.json, stages.json, roadmap.json, branches.json, facts.json, meta.json; звіт — raw/build_report.txt
 import os, sys, glob, re, datetime, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import RAW, CONTENT, DATA, UA, jload, jsave
+from common import RAW, CONTENT, DATA, UA, jload, jsave, ore_icon_ids
 refs_of_ = lambda x: [x['ref']] if isinstance(x.get('ref'), str) else list(x.get('ref') or [])
 import build_keys, build_chapters, build_names, build_search, build_enchantments, build_item_groups, hashlib
 from human_src import Humanizer
@@ -214,8 +214,9 @@ def main():
         hl = l.get('href', '')
         if hl.startswith('#/mod/') and hl[6:] not in ids: warn(f"лор {l.get('id')}: невідомий мод у href {hl}")
         if hl.startswith('#/chapter/') and hl.split('/')[2] not in ch_files: warn(f"лор {l.get('id')}: невідома глава у href {hl}")
-    # іконки предметів (tools/extract_icons.py → raw/icons_auto.json) → docs/data/items.json: лише ті, що згадано в content/
-    for i in sorted(icon_ids(road, branches, cur, lore)):
+    # іконки предметів (tools/extract_icons.py → raw/icons_auto.json) → docs/data/items.json: content/ + представницькі блоки руд (K44)
+    ores_raw = jload(os.path.join(RAW, 'ores_auto.json'), None)       # K43: генерація руд і висоти Y (tools/extract_ores.py) → docs/data/ores.json
+    for i in sorted(icon_ids(road, branches, cur, lore) | ore_icon_ids(ores_raw)):
         if i in idb: items[i] = idb[i]
         else: warn(f'іконки {i} немає — запустіть tools/extract_icons.py')
     # факти збірки (content/facts.json) — єдине джерело для #/assistant і ШІ-компаньйона
@@ -262,7 +263,6 @@ def main():
                + (f' ({", ".join(sorted(set(hs.residual))[:8])}…)' if hs.residual else ''))
     wg = jload(os.path.join(RAW, 'worldgen_blocks_auto.json'), None)   # C6b: блоки генерації світу (tools/extract_worldgen.py) → для «моє» в компаньйоні
     if wg and not wg.get('vanilla'): warn('worldgen_blocks_auto.json без ванільних структур — не беру (extract_worldgen.py з клієнтським jar)'); wg = None
-    ores_raw = jload(os.path.join(RAW, 'ores_auto.json'), None)       # K43: генерація руд і висоти Y (tools/extract_ores.py) → docs/data/ores.json
     if not ores_raw or not ores_raw.get('ores'):
         warn('ores_auto.json немає або порожній — запустіть tools/extract_ores.py')
         ores_raw = None

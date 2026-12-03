@@ -41,6 +41,12 @@
   "uk": "ME накопичувач",
   "en": "ME Drive"
  },
+ "ae2:flawless_budding_quartz": {
+  "img": "img/items/ae2/flawless_budding_quartz.png",
+  "kind": "block",
+  "uk": "Бездоганний родючий істинний кварц",
+  "en": "Flawless Budding Certus Quartz"
+ },
  "ae2:inscriber": {
   "img": "img/items/ae2/inscriber.png",
   "kind": "block",
@@ -125,6 +131,12 @@
   "uk": "Рамка порталу Етеру",
   "en": "Aether Portal Frame"
  },
+ "aether_ii:ambrosium_ore": {
+  "img": "img/items/aether_ii/ambrosium_ore.png",
+  "kind": "block",
+  "uk": "Амброзієва руда",
+  "en": "Ambrosium Ore"
+ },
  "aether_ii:ambrosium_shard": {
   "img": "img/items/aether_ii/ambrosium_shard.png",
   "kind": "item",
@@ -137,17 +149,65 @@
   "uk": "Аркенієва кузня",
   "en": "Arkenium Forge"
  },
+ "aether_ii:arkenium_ore": {
+  "img": "img/items/aether_ii/arkenium_ore.png",
+  "kind": "block",
+  "uk": "Аркенієва руда",
+  "en": "Arkenium Ore"
+ },
+ "aether_ii:corrobonite_ore": {
+  "img": "img/items/aether_ii/corrobonite_ore.png",
+  "kind": "block",
+  "uk": "Корробонітова руда",
+  "en": "Corrobonite Ore"
+ },
+ "aether_ii:glint_ore": {
+  "img": "img/items/aether_ii/glint_ore.png",
+  "kind": "block",
+  "uk": "Блискова руда",
+  "en": "Glint Ore"
+ },
+ "aether_ii:gravitite_ore": {
+  "img": "img/items/aether_ii/gravitite_ore.png",
+  "kind": "block",
+  "uk": "Гравітитова руда",
+  "en": "Gravitite Ore"
+ },
  "aether_ii:gravitite_plate": {
   "img": "img/items/aether_ii/gravitite_plate.png",
   "kind": "item",
   "uk": "Гравітитова пластина",
   "en": "Gravitite Plate"
  },
+ "aether_ii:holystone": {
+  "img": "img/items/aether_ii/holystone.png",
+  "kind": "block",
+  "uk": "Святокамінь",
+  "en": "Holystone"
+ },
+ "aether_ii:holystone_quartz_ore": {
+  "img": "img/items/aether_ii/holystone_quartz_ore.png",
+  "kind": "block",
+  "uk": "Кварцова святокам'яна руда",
+  "en": "Holystone Quartz Ore"
+ },
+ "aether_ii:undershale": {
+  "img": "img/items/aether_ii/undershale.png",
+  "kind": "block",
+  "uk": "Підсланець",
+  "en": "Undershale"
+ },
  "aether_ii:zanite_gemstone": {
   "img": "img/items/aether_ii/zanite_gemstone.png",
   "kind": "item",
   "uk": "Занітовий самоцвіт",
   "en": "Zanite Gemstone"
+ },
+ "aether_ii:zanite_ore": {
+  "img": "img/items/aether_ii/zanite_ore.png",
+  "kind": "block",
+  "uk": "Занітова руда",
+  "en": "Zanite Ore"
  },
  "agritechevolved:advanced_planter": {
   "img": "img/items/agritechevolved/advanced_planter.png",
@@ -209,6 +269,12 @@
   "uk": "Усемодієве кайло",
   "en": "Allthemodium Pickaxe"
  },
+ "allthemodium:ancient_stone": {
+  "img": "img/items/allthemodium/ancient_stone.png",
+  "kind": "block",
+  "uk": "Стародавній камінь",
+  "en": "Ancient Stone"
+ },
  "allthemodium:piglich_heart": {
   "img": "img/items/allthemodium/piglich_heart.png",
   "kind": "item",
@@ -233,11 +299,29 @@
   "uk": "Унобтанієвий злиток",
   "en": "Unobtainium Ingot"
  },
+ "allthemodium:unobtainium_ore": {
+  "img": "img/items/allthemodium/unobtainium_ore.png",
+  "kind": "block",
+  "uk": "Унобтанієва руда",
+  "en": "Unobtainium Ore"
+ },
  "allthemodium:vibranium_ingot": {
   "img": "img/items/allthemodium/vibranium_ingot.png",
   "kind": "item",
   "uk": "Вібранієвий злиток",
   "en": "Vibranium Ingot"
+ },
+ "allthemodium:vibranium_ore": {
+  "img": "img/items/allthemodium/vibranium_ore.png",
+  "kind": "block",
+  "uk": "Вібранієва руда",
+  "en": "Vibranium Ore"
+ },
+ "alltheores:aluminum_ore": {
+  "img": "img/items/alltheores/aluminum_ore.png",
+  "kind": "block",
+  "uk": "Алюмінієва руда",
+  "en": "Aluminum Ore"
  },
  "alltheores:brass_gear": {
   "img": "img/items/alltheores/brass_gear.png",
@@ -245,17 +329,65 @@
   "uk": "Латунна шестерня",
   "en": "Brass Gear"
  },
+ "alltheores:cinnabar_ore": {
+  "img": "img/items/alltheores/cinnabar_ore.png",
+  "kind": "block",
+  "uk": "Кіноварна руда",
+  "en": "Cinnabar Ore"
+ },
  "alltheores:enderium_ingot": {
   "img": "img/items/alltheores/enderium_ingot.png",
   "kind": "item",
   "uk": "Ендеріюмовий злиток",
   "en": "Enderium Ingot"
  },
+ "alltheores:fluorite_ore": {
+  "img": "img/items/alltheores/fluorite_ore.png",
+  "kind": "block",
+  "uk": "Флюоритова руда",
+  "en": "Fluorite Ore"
+ },
+ "alltheores:iridium_ore": {
+  "img": "img/items/alltheores/iridium_ore.png",
+  "kind": "block",
+  "uk": "Іридієва руда",
+  "en": "Iridium Ore"
+ },
+ "alltheores:lead_ore": {
+  "img": "img/items/alltheores/lead_ore.png",
+  "kind": "block",
+  "uk": "Свинцева руда",
+  "en": "Lead Ore"
+ },
+ "alltheores:nickel_ore": {
+  "img": "img/items/alltheores/nickel_ore.png",
+  "kind": "block",
+  "uk": "Нікелева руда",
+  "en": "Nickel Ore"
+ },
  "alltheores:osmium_ingot": {
   "img": "img/items/alltheores/osmium_ingot.png",
   "kind": "item",
   "uk": "Осмієвий злиток",
   "en": "Osmium Ingot"
+ },
+ "alltheores:osmium_ore": {
+  "img": "img/items/alltheores/osmium_ore.png",
+  "kind": "block",
+  "uk": "Осмієва руда",
+  "en": "Osmium Ore"
+ },
+ "alltheores:peridot_ore": {
+  "img": "img/items/alltheores/peridot_ore.png",
+  "kind": "block",
+  "uk": "Перидотова руда",
+  "en": "Peridot Ore"
+ },
+ "alltheores:platinum_ore": {
+  "img": "img/items/alltheores/platinum_ore.png",
+  "kind": "block",
+  "uk": "Платинова руда",
+  "en": "Platinum Ore"
  },
  "alltheores:platinum_ore_hammer": {
   "img": "img/items/alltheores/platinum_ore_hammer.png",
@@ -269,11 +401,53 @@
   "uk": "Необроблене олово",
   "en": "Raw Tin"
  },
+ "alltheores:ruby_ore": {
+  "img": "img/items/alltheores/ruby_ore.png",
+  "kind": "block",
+  "uk": "Рубінова руда",
+  "en": "Ruby Ore"
+ },
+ "alltheores:salt_ore": {
+  "img": "img/items/alltheores/salt_ore.png",
+  "kind": "block",
+  "uk": "Соляна руда",
+  "en": "Salt Ore"
+ },
+ "alltheores:sapphire_ore": {
+  "img": "img/items/alltheores/sapphire_ore.png",
+  "kind": "block",
+  "uk": "Сапфірова руда",
+  "en": "Sapphire Ore"
+ },
+ "alltheores:silver_ore": {
+  "img": "img/items/alltheores/silver_ore.png",
+  "kind": "block",
+  "uk": "Срібна руда",
+  "en": "Silver Ore"
+ },
+ "alltheores:sulfur_ore": {
+  "img": "img/items/alltheores/sulfur_ore.png",
+  "kind": "block",
+  "uk": "Сірчана руда",
+  "en": "Sulfur Ore"
+ },
  "alltheores:tin_ore": {
   "img": "img/items/alltheores/tin_ore.png",
   "kind": "block",
   "uk": "Олов'яна руда",
   "en": "Tin Ore"
+ },
+ "alltheores:uranium_ore": {
+  "img": "img/items/alltheores/uranium_ore.png",
+  "kind": "block",
+  "uk": "Уранова руда",
+  "en": "Uranium Ore"
+ },
+ "alltheores:zinc_ore": {
+  "img": "img/items/alltheores/zinc_ore.png",
+  "kind": "block",
+  "uk": "Цинкова руда",
+  "en": "Zinc Ore"
  },
  "allthetweaks:atm_star": {
   "img": "img/items/allthetweaks/atm_star.png",
@@ -437,11 +611,23 @@
   "uk": "Ядро вівтаря",
   "en": "Altar Core"
  },
+ "arsmagicalegacy:chimerite_ore": {
+  "img": "img/items/arsmagicalegacy/chimerite_ore.png",
+  "kind": "block",
+  "uk": "Хімеритова руда",
+  "en": "Chimerite Ore"
+ },
  "arsmagicalegacy:inscription_table": {
   "img": "img/items/arsmagicalegacy/inscription_table.png",
   "kind": "block",
   "uk": "Стіл написання",
   "en": "Inscription Table"
+ },
+ "arsmagicalegacy:moonstone_ore": {
+  "img": "img/items/arsmagicalegacy/moonstone_ore.png",
+  "kind": "block",
+  "uk": "Руда місячного каменю",
+  "en": "Moonstone Ore"
  },
  "arsmagicalegacy:occulus": {
   "img": "img/items/arsmagicalegacy/occulus.png",
@@ -460,6 +646,24 @@
   "kind": "item",
   "uk": "Пергамент закляття",
   "en": "Spell Parchment"
+ },
+ "arsmagicalegacy:sunstone_ore": {
+  "img": "img/items/arsmagicalegacy/sunstone_ore.png",
+  "kind": "block",
+  "uk": "Руда сонячного каменю",
+  "en": "Sunstone Ore"
+ },
+ "arsmagicalegacy:topaz_ore": {
+  "img": "img/items/arsmagicalegacy/topaz_ore.png",
+  "kind": "block",
+  "uk": "Топазова руда",
+  "en": "Topaz Ore"
+ },
+ "arsmagicalegacy:vinteum_ore": {
+  "img": "img/items/arsmagicalegacy/vinteum_ore.png",
+  "kind": "block",
+  "uk": "Вінтеумова руда",
+  "en": "Vinteum Ore"
  },
  "artifacts:crystal_heart": {
   "img": "img/items/artifacts/crystal_heart.png",
@@ -785,6 +989,12 @@
   "uk": "Ніж",
   "en": "Knife"
  },
+ "croptopia:salt_ore": {
+  "img": "img/items/croptopia/salt_ore.png",
+  "kind": "block",
+  "uk": "Соляна руда",
+  "en": "Salt Ore"
+ },
  "croptopia:supreme_pizza": {
   "img": "img/items/croptopia/supreme_pizza.png",
   "kind": "item",
@@ -1007,6 +1217,12 @@
   "uk": "Телепортер",
   "en": "Teleporter"
  },
+ "energizedpower:tin_ore": {
+  "img": "img/items/energizedpower/tin_ore.png",
+  "kind": "block",
+  "uk": "Олов'яна руда",
+  "en": "Tin Ore"
+ },
  "energymeter:meter": {
   "img": "img/items/energymeter/meter.png",
   "kind": "block",
@@ -1054,6 +1270,12 @@
   "kind": "item",
   "uk": "Темний самоцвіт",
   "en": "Dark Gem"
+ },
+ "evilcraft:dark_ore": {
+  "img": "img/items/evilcraft/dark_ore.png",
+  "kind": "block",
+  "uk": "Темна руда",
+  "en": "Dark Ore"
  },
  "evilcraft:eternal_water": {
   "img": "img/items/evilcraft/eternal_water.png",
@@ -1163,6 +1385,18 @@
   "uk": "Містичний кристал",
   "en": "Arcane Crystal"
  },
+ "forbidden_arcanus:arcane_crystal_ore": {
+  "img": "img/items/forbidden_arcanus/arcane_crystal_ore.png",
+  "kind": "block",
+  "uk": "Містична кристалічна руда",
+  "en": "Arcane Crystal Ore"
+ },
+ "forbidden_arcanus:asterite_debris": {
+  "img": "img/items/forbidden_arcanus/asterite_debris.png",
+  "kind": "block",
+  "uk": "Астеритові уламки",
+  "en": "Asterite Debris"
+ },
  "forbidden_arcanus:clibano_core": {
   "img": "img/items/forbidden_arcanus/clibano_core.png",
   "kind": "block",
@@ -1192,6 +1426,18 @@
   "kind": "block",
   "uk": "Квантовий ловець",
   "en": "Quantum Catcher"
+ },
+ "forbidden_arcanus:runic_darkstone": {
+  "img": "img/items/forbidden_arcanus/runic_darkstone.png",
+  "kind": "block",
+  "uk": "Рунічний темнокамінь",
+  "en": "Runic Darkstone"
+ },
+ "forbidden_arcanus:stella_arcanum": {
+  "img": "img/items/forbidden_arcanus/stella_arcanum.png",
+  "kind": "block",
+  "uk": "Стелла Арканум",
+  "en": "Stella Arcanum"
  },
  "framedblocks:framed_blueprint": {
   "img": "img/items/framedblocks/framed_blueprint.png",
@@ -1319,17 +1565,59 @@
   "uk": "Родючий GeOre: стародавні уламки",
   "en": "Budding Ancient Debris GeOre"
  },
+ "geore:budding_coal": {
+  "img": "img/items/geore/budding_coal.png",
+  "kind": "block",
+  "uk": "Родючий GeOre: вугілля",
+  "en": "Budding Coal GeOre"
+ },
+ "geore:budding_copper": {
+  "img": "img/items/geore/budding_copper.png",
+  "kind": "block",
+  "uk": "Родючий GeOre: мідь",
+  "en": "Budding Copper GeOre"
+ },
  "geore:budding_diamond": {
   "img": "img/items/geore/budding_diamond.png",
   "kind": "block",
   "uk": "Родючий GeOre: діамант",
   "en": "Budding Diamond GeOre"
  },
+ "geore:budding_emerald": {
+  "img": "img/items/geore/budding_emerald.png",
+  "kind": "block",
+  "uk": "Родючий GeOre: смарагд",
+  "en": "Budding Emerald GeOre"
+ },
+ "geore:budding_gold": {
+  "img": "img/items/geore/budding_gold.png",
+  "kind": "block",
+  "uk": "Родючий GeOre: золото",
+  "en": "Budding Gold GeOre"
+ },
  "geore:budding_iron": {
   "img": "img/items/geore/budding_iron.png",
   "kind": "block",
   "uk": "Родючий GeOre: залізо",
   "en": "Budding Iron GeOre"
+ },
+ "geore:budding_lapis": {
+  "img": "img/items/geore/budding_lapis.png",
+  "kind": "block",
+  "uk": "Родючий GeOre: лазурит",
+  "en": "Budding Lapis GeOre"
+ },
+ "geore:budding_quartz": {
+  "img": "img/items/geore/budding_quartz.png",
+  "kind": "block",
+  "uk": "Родючий GeOre: кварц",
+  "en": "Budding Quartz GeOre"
+ },
+ "geore:budding_redstone": {
+  "img": "img/items/geore/budding_redstone.png",
+  "kind": "block",
+  "uk": "Родючий GeOre: редстоун",
+  "en": "Budding Redstone GeOre"
  },
  "hostilenetworks:data_center": {
   "img": "img/items/hostilenetworks/data_center.png",
@@ -1588,6 +1876,54 @@
   "kind": "block",
   "uk": "Портальна гармата",
   "en": "Portal Gun"
+ },
+ "justdirethings:raw_blazegold_ore": {
+  "img": "img/items/justdirethings/raw_blazegold_ore.png",
+  "kind": "block",
+  "uk": "Пломенезолота руда",
+  "en": "Raw Blazegold Ore"
+ },
+ "justdirethings:raw_celestigem_ore": {
+  "img": "img/items/justdirethings/raw_celestigem_ore.png",
+  "kind": "block",
+  "uk": "Целестигемова руда",
+  "en": "Raw Celestigem Ore"
+ },
+ "justdirethings:raw_coal_t1_ore": {
+  "img": "img/items/justdirethings/raw_coal_t1_ore.png",
+  "kind": "block",
+  "uk": "Прадавня вугільна руда",
+  "en": "Raw Primal Coal"
+ },
+ "justdirethings:raw_coal_t2_ore": {
+  "img": "img/items/justdirethings/raw_coal_t2_ore.png",
+  "kind": "block",
+  "uk": "Жар-іскорна руда",
+  "en": "Raw Blaze Ember"
+ },
+ "justdirethings:raw_coal_t3_ore": {
+  "img": "img/items/justdirethings/raw_coal_t3_ore.png",
+  "kind": "block",
+  "uk": "Порожньополум'яна вугільна руда",
+  "en": "Raw Voidflame Coal"
+ },
+ "justdirethings:raw_coal_t4_ore": {
+  "img": "img/items/justdirethings/raw_coal_t4_ore.png",
+  "kind": "block",
+  "uk": "Затемнена вугільна руда",
+  "en": "Raw Eclipse Ember"
+ },
+ "justdirethings:raw_eclipsealloy_ore": {
+  "img": "img/items/justdirethings/raw_eclipsealloy_ore.png",
+  "kind": "block",
+  "uk": "Руда сплаву затемнення",
+  "en": "Raw Eclipse Alloy Ore"
+ },
+ "justdirethings:raw_ferricore_ore": {
+  "img": "img/items/justdirethings/raw_ferricore_ore.png",
+  "kind": "block",
+  "uk": "Феррікорова руда",
+  "en": "Raw Ferricore Ore"
  },
  "kubejs:allthemodium_mesh": {
   "img": "img/items/kubejs/allthemodium_mesh.png",
@@ -1985,6 +2321,12 @@
   "uk": "Стародавні залишки",
   "en": "Ancient Debris"
  },
+ "minecraft:bedrock": {
+  "img": "img/items/minecraft/bedrock.png",
+  "kind": "block",
+  "uk": "Корінна порода",
+  "en": "Bedrock"
+ },
  "minecraft:bell": {
   "img": "img/items/minecraft/bell.png",
   "kind": "item",
@@ -2015,6 +2357,12 @@
   "uk": "Щітка",
   "en": "Brush"
  },
+ "minecraft:budding_amethyst": {
+  "img": "img/items/minecraft/budding_amethyst.png",
+  "kind": "block",
+  "uk": "Родючий аметист",
+  "en": "Budding Amethyst"
+ },
  "minecraft:calcite": {
   "img": "img/items/minecraft/calcite.png",
   "kind": "block",
@@ -2027,6 +2375,12 @@
   "uk": "Квітка хорусу",
   "en": "Chorus Flower"
  },
+ "minecraft:coal_ore": {
+  "img": "img/items/minecraft/coal_ore.png",
+  "kind": "block",
+  "uk": "Вугільна руда",
+  "en": "Coal Ore"
+ },
  "minecraft:cobblestone": {
   "img": "img/items/minecraft/cobblestone.png",
   "kind": "block",
@@ -2038,6 +2392,12 @@
   "kind": "item",
   "uk": "Компас",
   "en": "Compass"
+ },
+ "minecraft:copper_ore": {
+  "img": "img/items/minecraft/copper_ore.png",
+  "kind": "block",
+  "uk": "Мідна руда",
+  "en": "Copper Ore"
  },
  "minecraft:crafting_table": {
   "img": "img/items/minecraft/crafting_table.png",
@@ -2069,17 +2429,35 @@
   "uk": "Оздоблений горщик",
   "en": "Decorated Pot"
  },
+ "minecraft:deepslate": {
+  "img": "img/items/minecraft/deepslate.png",
+  "kind": "block",
+  "uk": "Глибосланець",
+  "en": "Deepslate"
+ },
  "minecraft:diamond": {
   "img": "img/items/minecraft/diamond.png",
   "kind": "item",
   "uk": "Діамант",
   "en": "Diamond"
  },
+ "minecraft:diamond_ore": {
+  "img": "img/items/minecraft/diamond_ore.png",
+  "kind": "block",
+  "uk": "Діамантова руда",
+  "en": "Diamond Ore"
+ },
  "minecraft:diamond_pickaxe": {
   "img": "img/items/minecraft/diamond_pickaxe.png",
   "kind": "item",
   "uk": "Діамантове кайло",
   "en": "Diamond Pickaxe"
+ },
+ "minecraft:dirt": {
+  "img": "img/items/minecraft/dirt.png",
+  "kind": "block",
+  "uk": "Ґрунт",
+  "en": "Dirt"
  },
  "minecraft:dragon_egg": {
   "img": "img/items/minecraft/dragon_egg.png",
@@ -2171,6 +2549,12 @@
   "uk": "Золотий злиток",
   "en": "Gold Ingot"
  },
+ "minecraft:gold_ore": {
+  "img": "img/items/minecraft/gold_ore.png",
+  "kind": "block",
+  "uk": "Золота руда",
+  "en": "Gold Ore"
+ },
  "minecraft:golden_apple": {
   "img": "img/items/minecraft/golden_apple.png",
   "kind": "item",
@@ -2183,11 +2567,23 @@
   "uk": "Золота морква",
   "en": "Golden Carrot"
  },
+ "minecraft:grass_block": {
+  "img": "img/items/minecraft/grass_block.png",
+  "kind": "block",
+  "uk": "Трав'яний блок",
+  "en": "Grass Block"
+ },
  "minecraft:iron_ingot": {
   "img": "img/items/minecraft/iron_ingot.png",
   "kind": "item",
   "uk": "Залізний злиток",
   "en": "Iron Ingot"
+ },
+ "minecraft:iron_ore": {
+  "img": "img/items/minecraft/iron_ore.png",
+  "kind": "block",
+  "uk": "Залізна руда",
+  "en": "Iron Ore"
  },
  "minecraft:iron_sword": {
   "img": "img/items/minecraft/iron_sword.png",
@@ -2200,6 +2596,12 @@
   "kind": "item",
   "uk": "Ліхтар",
   "en": "Lantern"
+ },
+ "minecraft:lapis_ore": {
+  "img": "img/items/minecraft/lapis_ore.png",
+  "kind": "block",
+  "uk": "Лазуритова руда",
+  "en": "Lapis Lazuli Ore"
  },
  "minecraft:lectern": {
   "img": "img/items/minecraft/lectern.png",
@@ -2224,6 +2626,12 @@
   "kind": "block",
   "uk": "Моховита кам'яна цегла",
   "en": "Mossy Stone Bricks"
+ },
+ "minecraft:nether_quartz_ore": {
+  "img": "img/items/minecraft/nether_quartz_ore.png",
+  "kind": "block",
+  "uk": "Незерська кварцова руда",
+  "en": "Nether Quartz Ore"
  },
  "minecraft:nether_star": {
   "img": "img/items/minecraft/nether_star.png",
@@ -2285,6 +2693,12 @@
   "uk": "Необроблене залізо",
   "en": "Raw Iron"
  },
+ "minecraft:redstone_ore": {
+  "img": "img/items/minecraft/redstone_ore.png",
+  "kind": "block",
+  "uk": "Редстоунова руда",
+  "en": "Redstone Ore"
+ },
  "minecraft:sea_lantern": {
   "img": "img/items/minecraft/sea_lantern.png",
   "kind": "block",
@@ -2308,6 +2722,12 @@
   "kind": "block",
   "uk": "Підзорна труба",
   "en": "Spyglass"
+ },
+ "minecraft:stone": {
+  "img": "img/items/minecraft/stone.png",
+  "kind": "block",
+  "uk": "Камінь",
+  "en": "Stone"
  },
  "minecraft:stone_pickaxe": {
   "img": "img/items/minecraft/stone_pickaxe.png",
@@ -2447,6 +2867,18 @@
   "uk": "Творча есенція",
   "en": "Creative Essence"
  },
+ "mysticalagradditions:end_inferium_ore": {
+  "img": "img/items/mysticalagradditions/end_inferium_ore.png",
+  "kind": "block",
+  "uk": "Інферієва руда Енду",
+  "en": "End Inferium Ore"
+ },
+ "mysticalagradditions:end_prosperity_ore": {
+  "img": "img/items/mysticalagradditions/end_prosperity_ore.png",
+  "kind": "block",
+  "uk": "Руда процвітання Енду",
+  "en": "End Prosperity Ore"
+ },
  "mysticalagradditions:insanium_essence": {
   "img": "img/items/mysticalagradditions/insanium_essence.png",
   "kind": "item",
@@ -2477,6 +2909,12 @@
   "uk": "Інферієва есенція",
   "en": "Inferium Essence"
  },
+ "mysticalagriculture:inferium_ore": {
+  "img": "img/items/mysticalagriculture/inferium_ore.png",
+  "kind": "block",
+  "uk": "Інферієва руда",
+  "en": "Inferium Ore"
+ },
  "mysticalagriculture:infusion_altar": {
   "img": "img/items/mysticalagriculture/infusion_altar.png",
   "kind": "block",
@@ -2489,6 +2927,12 @@
   "uk": "Майстерський кристал наповнення",
   "en": "Master Infusion Crystal"
  },
+ "mysticalagriculture:prosperity_ore": {
+  "img": "img/items/mysticalagriculture/prosperity_ore.png",
+  "kind": "block",
+  "uk": "Руда процвітання",
+  "en": "Prosperity Ore"
+ },
  "mysticalagriculture:prosperity_shard": {
   "img": "img/items/mysticalagriculture/prosperity_shard.png",
   "kind": "item",
@@ -2500,6 +2944,12 @@
   "kind": "item",
   "uk": "Соулієвий кинджал",
   "en": "Soulium Dagger"
+ },
+ "mysticalagriculture:soulium_ore": {
+  "img": "img/items/mysticalagriculture/soulium_ore.png",
+  "kind": "block",
+  "uk": "Соулієва руда",
+  "en": "Soulium Ore"
  },
  "mysticalautomation:awakening_altarnator": {
   "img": "img/items/mysticalautomation/awakening_altarnator.png",
@@ -2549,6 +2999,12 @@
   "uk": "Сфера Vitae Novicius",
   "en": "Novicius Orb of Vitae"
  },
+ "neovitae:dungeon_ore": {
+  "img": "img/items/neovitae/dungeon_ore.png",
+  "kind": "block",
+  "uk": "Демонітова руда",
+  "en": "Demonite Ore"
+ },
  "neovitae:master_ritual_stone": {
   "img": "img/items/neovitae/master_ritual_stone.png",
   "kind": "block",
@@ -2597,6 +3053,12 @@
   "uk": "Золота ритуальна чаша",
   "en": "Golden Ritual Bowl"
  },
+ "occultism:iesnium_ore": {
+  "img": "img/items/occultism/iesnium_ore.png",
+  "kind": "block",
+  "uk": "Ієснієва руда",
+  "en": "Iesnium Ore"
+ },
  "occultism:otherworld_goggles": {
   "img": "img/items/occultism/otherworld_goggles.png",
   "kind": "item",
@@ -2621,11 +3083,71 @@
   "uk": "Збирач",
   "en": "Assembler"
  },
+ "oritech:coal_resource_node": {
+  "img": "img/items/oritech/coal_resource_node.png",
+  "kind": "block",
+  "uk": "Ресурсний вузол вугілля",
+  "en": "Coal Resource Node"
+ },
+ "oritech:copper_resource_node": {
+  "img": "img/items/oritech/copper_resource_node.png",
+  "kind": "block",
+  "uk": "Ресурсний вузол міді",
+  "en": "Copper Resource Node"
+ },
+ "oritech:deepslate_uranium_ore": {
+  "img": "img/items/oritech/deepslate_uranium_ore.png",
+  "kind": "block",
+  "uk": "Глибосланцева уранова руда",
+  "en": "Deepslate Uranium Ore"
+ },
+ "oritech:diamond_resource_node": {
+  "img": "img/items/oritech/diamond_resource_node.png",
+  "kind": "block",
+  "uk": "Ресурсний вузол діамантів",
+  "en": "Diamond Resource Node"
+ },
+ "oritech:emerald_resource_node": {
+  "img": "img/items/oritech/emerald_resource_node.png",
+  "kind": "block",
+  "uk": "Ресурсний вузол смарагдів",
+  "en": "Emerald Resource Node"
+ },
  "oritech:enderic_laser": {
   "img": "img/items/oritech/enderic_laser.png",
   "kind": "block",
   "uk": "Ендеровий лазер",
   "en": "Enderic Laser"
+ },
+ "oritech:endstone_platinum_ore": {
+  "img": "img/items/oritech/endstone_platinum_ore.png",
+  "kind": "block",
+  "uk": "Платинова руда Енду",
+  "en": "Endstone Platinum Ore"
+ },
+ "oritech:gold_resource_node": {
+  "img": "img/items/oritech/gold_resource_node.png",
+  "kind": "block",
+  "uk": "Ресурсний вузол золота",
+  "en": "Gold Resource Node"
+ },
+ "oritech:iron_resource_node": {
+  "img": "img/items/oritech/iron_resource_node.png",
+  "kind": "block",
+  "uk": "Ресурсний вузол заліза",
+  "en": "Iron Resource Node"
+ },
+ "oritech:lead_resource_node": {
+  "img": "img/items/oritech/lead_resource_node.png",
+  "kind": "block",
+  "uk": "Ресурсний вузол свинцю",
+  "en": "Lead Resource Node"
+ },
+ "oritech:nickel_resource_node": {
+  "img": "img/items/oritech/nickel_resource_node.png",
+  "kind": "block",
+  "uk": "Ресурсний вузол нікелю",
+  "en": "Nickel Resource Node"
  },
  "oritech:nuclear_reactor_controller": {
   "img": "img/items/oritech/nuclear_reactor_controller.png",
@@ -2633,11 +3155,47 @@
   "uk": "Контролер ядерного реактора",
   "en": "Nuclear Reactor Controller"
  },
+ "oritech:osmium_resource_node": {
+  "img": "img/items/oritech/osmium_resource_node.png",
+  "kind": "block",
+  "uk": "Ресурсний вузол осмію",
+  "en": "Osmium Resource Node"
+ },
+ "oritech:platinum_resource_node": {
+  "img": "img/items/oritech/platinum_resource_node.png",
+  "kind": "block",
+  "uk": "Ресурсний вузол платини",
+  "en": "Platinum Resource Node"
+ },
  "oritech:pulverizer": {
   "img": "img/items/oritech/pulverizer.png",
   "kind": "block",
   "uk": "Подрібнювач",
   "en": "Pulverizer"
+ },
+ "oritech:redstone_resource_node": {
+  "img": "img/items/oritech/redstone_resource_node.png",
+  "kind": "block",
+  "uk": "Ресурсний вузол редстоуну",
+  "en": "Redstone Resource Node"
+ },
+ "oritech:resource_node_lapis": {
+  "img": "img/items/oritech/resource_node_lapis.png",
+  "kind": "block",
+  "uk": "Ресурсний вузол лазуриту",
+  "en": "Lapis Lazuli Resource Node"
+ },
+ "oritech:silver_resource_node": {
+  "img": "img/items/oritech/silver_resource_node.png",
+  "kind": "block",
+  "uk": "Ресурсний вузол срібла",
+  "en": "Silver Resource Node"
+ },
+ "oritech:uranium_resource_node": {
+  "img": "img/items/oritech/uranium_resource_node.png",
+  "kind": "block",
+  "uk": "Ресурсний вузол урану",
+  "en": "Uranium Resource Node"
  },
  "patchouli:guide_book": {
   "img": "img/items/patchouli/guide_book.png",
@@ -2740,6 +3298,12 @@
   "kind": "item",
   "uk": "Уранініт",
   "en": "Uraninite"
+ },
+ "powah:uraninite_ore": {
+  "img": "img/items/powah/uraninite_ore.png",
+  "kind": "block",
+  "uk": "Уранінітова руда",
+  "en": "Uraninite Ore"
  },
  "power_armor:armor_modification_table": {
   "img": "img/items/power_armor/armor_modification_table.png",
@@ -2921,6 +3485,12 @@
   "uk": "Цегла коксової печі",
   "en": "Coke Oven Bricks"
  },
+ "railcraft:firestone_ore": {
+  "img": "img/items/railcraft/firestone_ore.png",
+  "kind": "block",
+  "uk": "Руда вогнекаменю",
+  "en": "Firestone Ore"
+ },
  "railcraft:iron_crowbar": {
   "img": "img/items/railcraft/iron_crowbar.png",
   "kind": "item",
@@ -2932,6 +3502,12 @@
   "kind": "item",
   "uk": "Зміцнені рейки",
   "en": "Reinforced Track"
+ },
+ "railcraft:saltpeter_ore": {
+  "img": "img/items/railcraft/saltpeter_ore.png",
+  "kind": "block",
+  "uk": "Рудна селітра",
+  "en": "Saltpeter Ore"
  },
  "railcraft:steam_locomotive": {
   "img": "img/items/railcraft/steam_locomotive.png",
@@ -3209,6 +3785,12 @@
   "uk": "Злиток металу уру",
   "en": "Uru Metal Ingot"
  },
+ "silentgear:azure_silver_ore": {
+  "img": "img/items/silentgear/azure_silver_ore.png",
+  "kind": "block",
+  "uk": "Руда блакитного срібла",
+  "en": "Azure Silver Ore"
+ },
  "silentgear:blueprint_book": {
   "img": "img/items/silentgear/blueprint_book.png",
   "kind": "item",
@@ -3220,6 +3802,18 @@
   "kind": "item",
   "uk": "Креслярський папір",
   "en": "Blueprint Paper"
+ },
+ "silentgear:bort_ore": {
+  "img": "img/items/silentgear/bort_ore.png",
+  "kind": "block",
+  "uk": "Бортова руда",
+  "en": "Bort Ore"
+ },
+ "silentgear:crimson_iron_ore": {
+  "img": "img/items/silentgear/crimson_iron_ore.png",
+  "kind": "block",
+  "uk": "Руда багряного заліза",
+  "en": "Crimson Iron Ore"
  },
  "silentgear:crimson_steel_ingot": {
   "img": "img/items/silentgear/crimson_steel_ingot.png",
@@ -3251,6 +3845,36 @@
   "uk": "Злиток тирійської сталі",
   "en": "Tyrian Steel Ingot"
  },
+ "silentgems:alexandrite_ore": {
+  "img": "img/items/silentgems/alexandrite_ore.png",
+  "kind": "block",
+  "uk": "Руда: Олександрит",
+  "en": "alexandrite ore"
+ },
+ "silentgems:ammolite_ore": {
+  "img": "img/items/silentgems/ammolite_ore.png",
+  "kind": "block",
+  "uk": "Руда: Амоліт",
+  "en": "ammolite ore"
+ },
+ "silentgems:aquamarine_ore": {
+  "img": "img/items/silentgems/aquamarine_ore.png",
+  "kind": "block",
+  "uk": "Руда: Аквамарин",
+  "en": "aquamarine ore"
+ },
+ "silentgems:black_diamond_ore": {
+  "img": "img/items/silentgems/black_diamond_ore.png",
+  "kind": "block",
+  "uk": "Руда: Чорний діамант",
+  "en": "black diamond ore"
+ },
+ "silentgems:carnelian_ore": {
+  "img": "img/items/silentgems/carnelian_ore.png",
+  "kind": "block",
+  "uk": "Руда: Сердолік",
+  "en": "carnelian ore"
+ },
  "silentgems:chaos_essence": {
   "img": "img/items/silentgems/chaos_essence.png",
   "kind": "item",
@@ -3263,6 +3887,84 @@
   "uk": "Руда хаосу",
   "en": "Chaos Ore"
  },
+ "silentgems:citrine_ore": {
+  "img": "img/items/silentgems/citrine_ore.png",
+  "kind": "block",
+  "uk": "Руда: Цитрин",
+  "en": "citrine ore"
+ },
+ "silentgems:end_peridot_ore": {
+  "img": "img/items/silentgems/end_peridot_ore.png",
+  "kind": "block",
+  "uk": "Ендова руда: Перидот",
+  "en": "end peridot ore"
+ },
+ "silentgems:end_ruby_ore": {
+  "img": "img/items/silentgems/end_ruby_ore.png",
+  "kind": "block",
+  "uk": "Ендова руда: Рубін",
+  "en": "end ruby ore"
+ },
+ "silentgems:end_sapphire_ore": {
+  "img": "img/items/silentgems/end_sapphire_ore.png",
+  "kind": "block",
+  "uk": "Ендова руда: Сапфір",
+  "en": "end sapphire ore"
+ },
+ "silentgems:garnet_ore": {
+  "img": "img/items/silentgems/garnet_ore.png",
+  "kind": "block",
+  "uk": "Руда: Гранат",
+  "en": "garnet ore"
+ },
+ "silentgems:heliodor_ore": {
+  "img": "img/items/silentgems/heliodor_ore.png",
+  "kind": "block",
+  "uk": "Руда: Геліодор",
+  "en": "heliodor ore"
+ },
+ "silentgems:iolite_ore": {
+  "img": "img/items/silentgems/iolite_ore.png",
+  "kind": "block",
+  "uk": "Руда: Іоліт",
+  "en": "iolite ore"
+ },
+ "silentgems:kyanite_ore": {
+  "img": "img/items/silentgems/kyanite_ore.png",
+  "kind": "block",
+  "uk": "Руда: Кіаніт",
+  "en": "kyanite ore"
+ },
+ "silentgems:moldavite_ore": {
+  "img": "img/items/silentgems/moldavite_ore.png",
+  "kind": "block",
+  "uk": "Руда: Молдавіт",
+  "en": "moldavite ore"
+ },
+ "silentgems:opal_ore": {
+  "img": "img/items/silentgems/opal_ore.png",
+  "kind": "block",
+  "uk": "Руда: Опал",
+  "en": "opal ore"
+ },
+ "silentgems:pearl_ore": {
+  "img": "img/items/silentgems/pearl_ore.png",
+  "kind": "block",
+  "uk": "Руда: Перлина",
+  "en": "pearl ore"
+ },
+ "silentgems:rose_quartz_ore": {
+  "img": "img/items/silentgems/rose_quartz_ore.png",
+  "kind": "block",
+  "uk": "Руда: Рожевий кварц",
+  "en": "rose quartz ore"
+ },
+ "silentgems:tanzanite_ore": {
+  "img": "img/items/silentgems/tanzanite_ore.png",
+  "kind": "block",
+  "uk": "Руда: Танзаніт",
+  "en": "tanzanite ore"
+ },
  "silentgems:teleporter_anchor": {
   "img": "img/items/silentgems/teleporter_anchor.png",
   "kind": "block",
@@ -3274,6 +3976,24 @@
   "kind": "item",
   "uk": "Зв'язувач телепортів",
   "en": "Teleporter Linker"
+ },
+ "silentgems:topaz_ore": {
+  "img": "img/items/silentgems/topaz_ore.png",
+  "kind": "block",
+  "uk": "Руда: Топаз",
+  "en": "topaz ore"
+ },
+ "silentgems:turquoise_ore": {
+  "img": "img/items/silentgems/turquoise_ore.png",
+  "kind": "block",
+  "uk": "Руда: Бірюза",
+  "en": "turquoise ore"
+ },
+ "silentgems:white_diamond_ore": {
+  "img": "img/items/silentgems/white_diamond_ore.png",
+  "kind": "block",
+  "uk": "Руда: Білий діамант",
+  "en": "white diamond ore"
  },
  "simplemagnets:advancedmagnet": {
   "img": "img/items/simplemagnets/advancedmagnet.png",
@@ -3425,6 +4145,42 @@
   "uk": "Злиток дешу",
   "en": "Desh Ingot"
  },
+ "stellaris:moon_deepslate": {
+  "img": "img/items/stellaris/moon_deepslate.png",
+  "kind": "block",
+  "uk": "Місячний глибосланець",
+  "en": "Moon Deepslate"
+ },
+ "stellaris:moon_desh_ore": {
+  "img": "img/items/stellaris/moon_desh_ore.png",
+  "kind": "block",
+  "uk": "Місячна руда дешу",
+  "en": "Moon Desh Ore"
+ },
+ "stellaris:moon_stone": {
+  "img": "img/items/stellaris/moon_stone.png",
+  "kind": "block",
+  "uk": "Місячна порода",
+  "en": "Moon Stone"
+ },
+ "stellaris:moon_stone_iron_ore": {
+  "img": "img/items/stellaris/moon_stone_iron_ore.png",
+  "kind": "block",
+  "uk": "Місячна залізна руда",
+  "en": "Moon Iron Ore"
+ },
+ "stellaris:moon_titanium_ore": {
+  "img": "img/items/stellaris/moon_titanium_ore.png",
+  "kind": "block",
+  "uk": "Місячна титанова руда",
+  "en": "Moon Titanium Ore"
+ },
+ "stellaris:novite_ore": {
+  "img": "img/items/stellaris/novite_ore.png",
+  "kind": "block",
+  "uk": "Новітова руда",
+  "en": "Novite Ore"
+ },
  "stellaris:oxygen_distributor": {
   "img": "img/items/stellaris/oxygen_distributor.png",
   "kind": "block",
@@ -3497,6 +4253,42 @@
   "uk": "Тигель",
   "en": "Crucible"
  },
+ "thaumaturge:crystal_aer": {
+  "img": "img/items/thaumaturge/crystal_aer.png",
+  "kind": "item",
+  "uk": "Кристал повітря",
+  "en": "Air Crystal"
+ },
+ "thaumaturge:crystal_aqua": {
+  "img": "img/items/thaumaturge/crystal_aqua.png",
+  "kind": "item",
+  "uk": "Кристал води",
+  "en": "Water Crystal"
+ },
+ "thaumaturge:crystal_ignis": {
+  "img": "img/items/thaumaturge/crystal_ignis.png",
+  "kind": "item",
+  "uk": "Кристал вогню",
+  "en": "Fire Crystal"
+ },
+ "thaumaturge:crystal_ordo": {
+  "img": "img/items/thaumaturge/crystal_ordo.png",
+  "kind": "item",
+  "uk": "Кристал порядку",
+  "en": "Order Crystal"
+ },
+ "thaumaturge:crystal_perditio": {
+  "img": "img/items/thaumaturge/crystal_perditio.png",
+  "kind": "item",
+  "uk": "Кристал ентропії",
+  "en": "Entropy Crystal"
+ },
+ "thaumaturge:crystal_terra": {
+  "img": "img/items/thaumaturge/crystal_terra.png",
+  "kind": "item",
+  "uk": "Кристал землі",
+  "en": "Earth Crystal"
+ },
  "thaumaturge:goggles_revealing": {
   "img": "img/items/thaumaturge/goggles_revealing.png",
   "kind": "item",
@@ -3508,6 +4300,24 @@
   "kind": "block",
   "uk": "Рунічна матриця",
   "en": "Runic Matrix"
+ },
+ "thaumaturge:ore_amber": {
+  "img": "img/items/thaumaturge/ore_amber.png",
+  "kind": "block",
+  "uk": "Бурштиноносний камінь",
+  "en": "Amber Bearing Stone"
+ },
+ "thaumaturge:ore_cinnabar": {
+  "img": "img/items/thaumaturge/ore_cinnabar.png",
+  "kind": "block",
+  "uk": "Кіноварна руда",
+  "en": "Cinnabar Ore"
+ },
+ "thaumaturge:ore_quartz": {
+  "img": "img/items/thaumaturge/ore_quartz.png",
+  "kind": "block",
+  "uk": "Кварцова руда",
+  "en": "Quartz Ore"
  },
  "thaumaturge:thaumonomicon": {
   "img": "img/items/thaumaturge/thaumonomicon.png",
@@ -3538,6 +4348,12 @@
   "kind": "block",
   "uk": "Казан розрідження",
   "en": "Liquefaction Cauldron"
+ },
+ "theurgy:sal_ammoniac_ore": {
+  "img": "img/items/theurgy/sal_ammoniac_ore.png",
+  "kind": "block",
+  "uk": "Нашатирна руда",
+  "en": "Sal Ammoniac Ore"
  },
  "theurgy:the_hermetica": {
   "img": "img/items/theurgy/the_hermetica.png",
@@ -3629,11 +4445,77 @@
   "uk": "Глиботорфовий блок",
   "en": "Deepturf Block"
  },
+ "undergarden:depthrock": {
+  "img": "img/items/undergarden/depthrock.png",
+  "kind": "block",
+  "uk": "Глибинний камінь",
+  "en": "Depthrock"
+ },
+ "undergarden:depthrock_cloggrum_ore": {
+  "img": "img/items/undergarden/depthrock_cloggrum_ore.png",
+  "kind": "block",
+  "uk": "Глибинно-кам'яна клоґрумова руда",
+  "en": "Depthrock Cloggrum Ore"
+ },
+ "undergarden:depthrock_coal_ore": {
+  "img": "img/items/undergarden/depthrock_coal_ore.png",
+  "kind": "block",
+  "uk": "Глибинно-кам'яна вугільна руда",
+  "en": "Depthrock Coal Ore"
+ },
+ "undergarden:depthrock_diamond_ore": {
+  "img": "img/items/undergarden/depthrock_diamond_ore.png",
+  "kind": "block",
+  "uk": "Глибинно-кам'яна діамантова руда",
+  "en": "Depthrock Diamond Ore"
+ },
+ "undergarden:depthrock_gold_ore": {
+  "img": "img/items/undergarden/depthrock_gold_ore.png",
+  "kind": "block",
+  "uk": "Глибинно-кам'яна золота руда",
+  "en": "Depthrock Gold Ore"
+ },
+ "undergarden:depthrock_iron_ore": {
+  "img": "img/items/undergarden/depthrock_iron_ore.png",
+  "kind": "block",
+  "uk": "Глибинно-кам'яна залізна руда",
+  "en": "Depthrock Iron Ore"
+ },
+ "undergarden:depthrock_regalium_ore": {
+  "img": "img/items/undergarden/depthrock_regalium_ore.png",
+  "kind": "block",
+  "uk": "Глибинно-кам'яна реґалієва руда",
+  "en": "Depthrock Regalium Ore"
+ },
+ "undergarden:depthrock_utherium_ore": {
+  "img": "img/items/undergarden/depthrock_utherium_ore.png",
+  "kind": "block",
+  "uk": "Глибинно-кам'яна утерієва руда",
+  "en": "Depthrock Utherium Ore"
+ },
+ "undergarden:dreadrock": {
+  "img": "img/items/undergarden/dreadrock.png",
+  "kind": "block",
+  "uk": "Жахокамінь",
+  "en": "Dreadrock"
+ },
+ "undergarden:dreadrock_rogdorium_ore": {
+  "img": "img/items/undergarden/dreadrock_rogdorium_ore.png",
+  "kind": "block",
+  "uk": "Жахокам'яна роґдорієва руда",
+  "en": "Dreadrock Rogdorium Ore"
+ },
  "undergarden:forgotten_ingot": {
   "img": "img/items/undergarden/forgotten_ingot.png",
   "kind": "item",
   "uk": "Забутий злиток",
   "en": "Forgotten Ingot"
+ },
+ "undergarden:shiverstone_froststeel_ore": {
+  "img": "img/items/undergarden/shiverstone_froststeel_ore.png",
+  "kind": "block",
+  "uk": "Тремтяче-кам'яна морозосталева руда",
+  "en": "Shiverstone Froststeel Ore"
  },
  "undergarden:utherium_crystal": {
   "img": "img/items/undergarden/utherium_crystal.png",

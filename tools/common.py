@@ -75,3 +75,41 @@ def quest_item_ids(data_dir=None):
         ids.update(x['item'] for x in t.get('items', []) if ok(x.get('item')) and not x.get('miss'))
     ids.update(c['icon'] for c in (jload(os.path.join(data_dir, 'chapters.json'), {}) or {}).get('chapters', []) if ok(c.get('icon')))
     return ids
+
+
+def pick_ore_block(blocks):
+    """K44: вибір одного представницького блока руди (переважно звичайний кам'яний варіант, без спецправил під моди)."""
+    bs = [b for b in (blocks or []) if isinstance(b, str) and RX_ITEM_ID.match(b)]
+    if not bs:
+        return None
+    variants = ('deepslate', 'nether', 'end_', 'other_', 'undershale', 'dreadrock', 'blackstone', 'slate_', '_natural')
+    for b in bs:
+        p = b.split(':', 1)[-1]
+        if not any(v in p for v in variants):
+            return b
+    return bs[0]
+
+
+def ore_icon_ids(ores_data=None):
+    """K44: ID блоків для 3D-іконок Атласу руд (#/ores) — ОДНЕ правило для extract_icons.py і build_data.py."""
+    d = ores_data if isinstance(ores_data, dict) else (jload(os.path.join(RAW, 'ores_auto.json'), {}) or {})
+    ids = set()
+    ok = lambda x: isinstance(x, str) and RX_ITEM_ID.match(x)
+    for o in d.get('ores') or []:
+        b = pick_ore_block(o.get('blocks'))
+        if b:
+            ids.add(b)
+    for s in d.get('special_sources') or []:
+        b = pick_ore_block(s.get('blocks'))
+        if b:
+            ids.add(b)
+    for ml in ((d.get('meta') or {}).get('mining_layers') or []):
+        b = ml.get('block')
+        if ok(b):
+            ids.add(b)
+    for dm in ((d.get('meta') or {}).get('dims') or {}).values():
+        for st in ((dm.get('profile') or {}).get('strata') or []):
+            b = st.get('block')
+            if ok(b):
+                ids.add(b)
+    return ids

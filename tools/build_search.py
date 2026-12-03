@@ -112,18 +112,16 @@ def build(warn, write, mods, road, branches, items, stages, classes, lore=(), or
         sub = 'Minecraft' if l.get('mod') == 'minecraft' else mod_name.get(l.get('mod'), l.get('mod') or 'лор')
         extra = ' '.join([short(l.get('summary'), 160), l.get('keywords', ''), ' '.join(short(x, 80) for x in (l.get('canon') or [])[:2])])
         out.append(['l', l['title'], sub, l['href'], extra])
-    # руди, висоти генерації та особливі джерела (docs/data/ores.json, K43)
+    # руди, висоти генерації та особливі джерела (docs/data/ores.json, K43 / K44 → #/ores)
     if isinstance(ores, dict):
         for o in ores.get('ores') or []:
-            mid = o.get('mod') or ''
-            href = f'#/mod/{mid}' if mid in mod_name else '#/chapter/getting_started'
+            href = f"#/ores?ore={o['id']}"
             sub = fmt_ore_sub(o)
             dims_txt = ' '.join(dict.fromkeys(sp.get('dim_uk', '') for sp in (o.get('spawns') or [])))
             extra = ' '.join([o.get('en', ''), o.get('material', ''), o.get('mod_name', ''), dims_txt, 'руда висота y генерація копати'])
             out.append(['o', o['name'], sub, href, extra])
         for s in ores.get('special_sources') or []:
-            mid = s.get('mod') or ''
-            href = f'#/mod/{mid}' if mid in mod_name else '#/chapter/getting_started'
+            href = f"#/ores?tab=special&item={s['id']}"
             extra = ' '.join([s.get('en', ''), s.get('mod_name', ''), short(s.get('how'), 120), 'руда генерація'])
             out.append(['o', s['name'], short(s.get('how'), 90), href, extra])
     kinds = {}
