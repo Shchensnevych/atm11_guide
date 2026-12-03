@@ -5,6 +5,7 @@ import { COMPANION_MODELS, COMPANION_VISION_MODELS, saveAssistantConfig } from '
 import { renderMd } from './md.js';
 import { QUICK_CHIPS } from './tabs.js';
 import { getSpeakingMsgId, toggleSpeakAnswer, openImageLightbox } from './vision-voice.js';
+import { oreChartAccordion } from '../../components/ore-chart.js';
 
 const SRC_LABEL = /** @type {Record<string, string>} */ ({
   game: 'з гри',
@@ -411,6 +412,10 @@ export function createUnifiedChatView(s, st, actions) {
       h('span.ai-voice-text', null, voiceQuote)) : null,
 
       bodyMd ? renderMd(bodyMd) : null,
+
+      Array.isArray(m.oreCharts) && m.oreCharts.length
+        ? oreChartAccordion(m.oreCharts, { stateKey: `chat:${msgId}`, autoOpen: Boolean(m.oreChartAutoOpen) })
+        : null,
 
       (sources.length || checkInGame) ? h('div.ai-pills-row', null,
         ...sources.map((src) => h('span.ai-pill-source', null, src)),

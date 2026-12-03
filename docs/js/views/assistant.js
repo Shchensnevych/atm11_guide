@@ -13,6 +13,7 @@ import { renderJarvisTab, updateComponentsState } from '../components/jarvis-car
 import { renderSlotsAndKeysTab } from './assistant/slots-view.js';
 import { kpi, countSlotItems, renderNextTab, renderLogTab } from './assistant/tabs.js';
 import { createUnifiedChatView } from './assistant/chat-feed.js';
+import { buildLocalOreChartsFromHits } from '../components/ore-chart.js';
 import { prepareImageFromBlob, prepareF2FromBridge, createVoiceDictation, toggleSpeakAnswer, stopSpeaking } from './assistant/vision-voice.js';
 
 function nowHHMM() {
@@ -229,6 +230,7 @@ export async function render(el, _p, s) {
       } catch (e) {
         // Fallback до автономного RAG при мережевому збої моста
         const hits = await searchGuide(s, qText, an, 6);
+        const oreCharts = buildLocalOreChartsFromHits(hits, s.oresData);
         st.localMessages.push(
           { id: `loc_u_${Date.now()}`, role: 'user', source: 'site', time: nowHHMM(), text: qText },
           {
@@ -236,6 +238,7 @@ export async function render(el, _p, s) {
             role: 'assistant',
             bodyMd: `${composeLocalAnswer(qText, hits, an, s)}\n\n> ⚠ Міст ШІ недоступний (${e instanceof Error ? e.message : String(e)}), показано автономну відповідь за базою путівника.`,
             hits,
+            ...(oreCharts.length ? { oreCharts } : {}),
             provider: '⚡ Автономний RAG (резерв)',
           },
         );
@@ -254,10 +257,11 @@ export async function render(el, _p, s) {
       const t0 = performance.now();
       const hits = await searchGuide(s, qText, an, 6);
       const ans = composeLocalAnswer(qText, hits, an, s);
+      const oreCharts = buildLocalOreChartsFromHits(hits, s.oresData);
       const ms = Math.max(1, Math.round(performance.now() - t0));
       st.localMessages.push(
         { id: `loc_u_${Date.now()}`, role: 'user', source: 'site', time: nowHHMM(), text: qText },
-        { id: `loc_a_${Date.now() + 1}`, role: 'assistant', bodyMd: ans, hits, provider: '⚡ Автономний RAG', elapsedMs: ms },
+        { id: `loc_a_${Date.now() + 1}`, role: 'assistant', bodyMd: ans, hits, ...(oreCharts.length ? { oreCharts } : {}), provider: '⚡ Автономний RAG', elapsedMs: ms },
       );
       if (st.localMessages.length > 40) st.localMessages = st.localMessages.slice(-40);
       if (st.cfg.autoSpeak) {

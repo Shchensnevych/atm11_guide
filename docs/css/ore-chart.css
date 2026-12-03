@@ -1,0 +1,581 @@
+/* Інтерактивні графіки висот руд і розрізу вимірів на сайті (#/assistant та #/mod/<id>, K43).
+   Працюють на токенах tokens.css у темній та світлій темах автоматично. */
+
+.soc-wrap {
+  width: 100%;
+  margin: 8px 0;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  transition: border-color 0.16s ease;
+}
+
+.soc-wrap.is-open {
+  border-color: var(--line-2);
+}
+
+/* 1-рядкова кнопка-акордеон */
+.soc-toggle {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  transition: background 0.14s ease;
+}
+
+.soc-toggle:hover {
+  background: var(--panel-hover);
+}
+
+.soc-ico {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.soc-ico svg,
+.soc-chev svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.soc-label {
+  font-size: 0.85rem;
+  font-weight: 650;
+  color: var(--text);
+  flex-shrink: 0;
+}
+
+.soc-sep {
+  color: var(--muted);
+  opacity: 0.55;
+  flex-shrink: 0;
+}
+
+.soc-target {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.soc-count {
+  flex-shrink: 0;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.soc-chev {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, color 0.14s ease;
+}
+
+.soc-wrap.is-open .soc-chev {
+  transform: rotate(180deg);
+  color: var(--accent);
+}
+
+.soc-body {
+  display: none;
+  border-top: 1px solid var(--line);
+  padding: 11px 12px 12px;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.soc-wrap.is-open .soc-body {
+  display: flex;
+}
+
+.soc-wrap.is-headless {
+  margin-top: 10px;
+}
+
+.soc-wrap.is-headless .soc-body {
+  border-top: none;
+  padding-top: 10px;
+}
+
+/* Вкладки */
+.soc-tabs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.soc-tabs {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.soc-tab,
+.soc-zoom {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.77rem;
+  font-weight: 550;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  min-width: 0;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.soc-tab-txt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.soc-tab:hover,
+.soc-zoom:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.soc-tab.is-active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, var(--bg-2));
+}
+
+.soc-zoom.is-active {
+  border-color: var(--link);
+  color: var(--link);
+  background: color-mix(in srgb, var(--link) 13%, var(--bg-2));
+}
+
+/* Анатомія виміру */
+.soc-banner {
+  padding: 6px 9px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.soc-kind {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 650;
+  background: color-mix(in srgb, var(--link) 14%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--link) 40%, transparent);
+  color: var(--link);
+  flex-shrink: 0;
+}
+
+.soc-kind.is-cavern {
+  background: color-mix(in srgb, var(--warn) 16%, var(--panel));
+  border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+  color: var(--warn);
+}
+
+.soc-kind.is-islands {
+  background: color-mix(in srgb, var(--x-held) 16%, var(--panel));
+  border-color: color-mix(in srgb, var(--x-held) 45%, transparent);
+  color: var(--x-held);
+}
+
+.soc-kind.is-flat {
+  background: color-mix(in srgb, var(--ok) 15%, var(--panel));
+  border-color: color-mix(in srgb, var(--ok) 45%, transparent);
+  color: var(--ok);
+}
+
+.soc-summary {
+  flex: 1 1 200px;
+  color: var(--text);
+}
+
+/* Полотно SVG */
+.soc-stage {
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  padding: 8px 8px 6px;
+}
+
+.soc-svg {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin: 0 auto;
+  user-select: none;
+  touch-action: none;
+}
+
+.soc-st-bedrock { fill: var(--muted); fill-opacity: 0.52; }
+.soc-st-void { fill: var(--x-held); fill-opacity: 0.30; }
+.soc-st-end_stone { fill: var(--accent); fill-opacity: 0.34; }
+.soc-st-netherrack { fill: var(--bad); fill-opacity: 0.34; }
+.soc-st-deep_rock { fill: var(--muted); fill-opacity: 0.38; }
+.soc-st-stone { fill: var(--line-2); fill-opacity: 0.36; }
+.soc-st-lava { fill: var(--warn); fill-opacity: 0.44; }
+.soc-st-water { fill: var(--link); fill-opacity: 0.36; }
+.soc-st-surface { fill: var(--ok); fill-opacity: 0.30; }
+.soc-st-sky { fill: var(--link); fill-opacity: 0.14; }
+
+.soc-band-bedrock { fill: var(--muted); fill-opacity: 0.11; }
+.soc-band-void { fill: var(--x-held); fill-opacity: 0.09; }
+.soc-band-end_stone { fill: var(--accent); fill-opacity: 0.06; }
+.soc-band-netherrack { fill: var(--bad); fill-opacity: 0.07; }
+.soc-band-deep_rock { fill: var(--muted); fill-opacity: 0.08; }
+.soc-band-stone { fill: var(--line-2); fill-opacity: 0.05; }
+.soc-band-lava { fill: var(--warn); fill-opacity: 0.11; }
+.soc-band-water { fill: var(--link); fill-opacity: 0.09; }
+.soc-band-surface { fill: var(--ok); fill-opacity: 0.065; }
+.soc-band-sky { fill: var(--link); fill-opacity: 0.03; }
+
+.soc-frame { stroke: var(--line-2); stroke-width: 1; fill: none; }
+.soc-grid { stroke: var(--line); stroke-opacity: 0.55; stroke-width: 0.8; stroke-dasharray: 2 3; }
+.soc-tick { fill: var(--text); fill-opacity: 0.72; font-family: var(--mono); font-size: 9.5px; font-weight: 550; }
+
+.soc-lm-line { stroke: var(--line-2); stroke-width: 0.95; stroke-dasharray: 3 3; }
+.soc-lm-line.is-fluid { stroke: var(--link); stroke-opacity: 0.84; }
+.soc-lm-line.is-lava { stroke: var(--warn); stroke-opacity: 0.88; }
+.soc-lm-line.is-surface { stroke: var(--ok); stroke-opacity: 0.86; }
+.soc-lm-line.is-ceiling { stroke: var(--bad); stroke-opacity: 0.88; stroke-dasharray: none; stroke-width: 1.4; }
+.soc-lm-line.is-void { stroke: var(--x-held); stroke-opacity: 0.86; }
+.soc-lm-leader { stroke: var(--line-2); stroke-width: 0.8; fill: none; stroke-opacity: 0.75; }
+
+.soc-lm-lbl { fill: var(--text); fill-opacity: 0.86; font-size: 9.5px; font-weight: 550; }
+.soc-lm-lbl.is-fluid { fill: var(--link); fill-opacity: 1; }
+.soc-lm-lbl.is-lava { fill: var(--warn); fill-opacity: 1; }
+.soc-lm-lbl.is-surface { fill: var(--ok); fill-opacity: 1; }
+.soc-lm-lbl.is-ceiling { fill: var(--bad); fill-opacity: 1; }
+.soc-lm-lbl.is-void { fill: var(--x-held); fill-opacity: 1; }
+
+.soc-curve-fill { fill: var(--accent); fill-opacity: 0.30; }
+.soc-curve-stroke { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.soc-peak-line { stroke: var(--accent); stroke-width: 1.05; stroke-dasharray: 2.5 2; stroke-opacity: 0.82; }
+.soc-peak-dot { fill: var(--accent); stroke: var(--bg); stroke-width: 1.6; }
+.soc-pill-mask { fill: var(--panel); }
+.soc-peak-bg { fill: color-mix(in srgb, var(--accent) 24%, var(--panel)); stroke: var(--accent); stroke-width: 1; }
+.soc-peak-txt { fill: var(--text); font-family: var(--mono); font-size: 9.2px; font-weight: 700; }
+
+.soc-player-line { stroke: var(--ok); stroke-width: 1.4; stroke-dasharray: 4 2.5; }
+.soc-player-bg { fill: color-mix(in srgb, var(--ok) 20%, var(--panel)); stroke: var(--ok); stroke-width: 1; }
+.soc-player-txt { fill: var(--ok); font-family: var(--mono); font-size: 9px; font-weight: 700; }
+
+.soc-hover-line { stroke: var(--text); stroke-opacity: 0.55; stroke-width: 0.9; stroke-dasharray: 2 2; pointer-events: none; }
+.soc-hover-dot { fill: var(--text); stroke: var(--accent); stroke-width: 1.6; pointer-events: none; }
+.soc-hit { fill: transparent; cursor: crosshair; }
+
+.soc-readout {
+  margin-top: 6px;
+  padding: 5px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-size: 0.76rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 26px;
+}
+
+.soc-ro-y { font-family: var(--mono); font-weight: 700; color: var(--accent); flex-shrink: 0; }
+.soc-ro-mid { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.soc-ro-pct { font-family: var(--mono); font-weight: 650; color: var(--text); flex-shrink: 0; }
+
+/* Метадані жил і бейджі */
+.soc-veins {
+  list-style: none;
+  margin: 0;
+  padding: 0 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.79rem;
+  color: var(--text);
+}
+
+.soc-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.soc-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--warn) 14%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--warn) 42%, transparent);
+  color: var(--warn);
+  font-size: 0.73rem;
+}
+
+.soc-note {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+/* Режим B: горизонтальна карта виміру */
+.soc-filter {
+  width: 100%;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.soc-filter:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.soc-dim-box {
+  border-radius: var(--radius-sm);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.soc-dim-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 0 4px 2px;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.soc-dim-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.soc-dim-leg-item.is-fluid { color: var(--link); }
+.soc-dim-leg-item.is-lava { color: var(--warn); }
+.soc-dim-leg-item.is-surface { color: var(--ok); }
+.soc-dim-leg-item.is-ceiling { color: var(--bad); }
+.soc-dim-leg-item.is-void { color: var(--x-held); }
+.soc-dim-leg-item.is-player { color: var(--ok); font-weight: 600; }
+
+.soc-dim-leg-dot {
+  width: 8px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--line-2);
+  flex-shrink: 0;
+}
+
+.soc-dim-leg-dot.is-fluid { background: var(--link); }
+.soc-dim-leg-dot.is-lava { background: var(--warn); }
+.soc-dim-leg-dot.is-surface { background: var(--ok); }
+.soc-dim-leg-dot.is-ceiling { background: var(--bad); }
+.soc-dim-leg-dot.is-void { background: var(--x-held); }
+.soc-dim-leg-dot.is-player { background: var(--ok); }
+
+.soc-dim-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.soc-dim-row {
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  padding: 4px 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.soc-dim-row.is-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  cursor: default;
+  padding-bottom: 5px;
+}
+
+.soc-dim-row.is-head:hover {
+  background: var(--bg-2);
+  border-color: transparent;
+  border-bottom-color: var(--line);
+}
+
+.soc-dim-row:hover {
+  background: var(--panel-hover);
+  border-color: var(--line);
+}
+
+.soc-dim-row.is-selected {
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+  border-color: var(--accent);
+}
+
+.soc-dim-name {
+  width: 148px;
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  font-weight: 550;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.soc-dim-name.is-head {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.soc-dim-bar {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.soc-dim-bar svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.soc-dim-y {
+  width: 62px;
+  flex-shrink: 0;
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.soc-dim-y.is-head {
+  font-weight: 650;
+}
+
+.soc-bar-span {
+  fill: var(--accent);
+  fill-opacity: 0.34;
+  stroke: var(--accent);
+  stroke-width: 0.9;
+}
+
+.soc-bar-peak {
+  fill: var(--accent);
+}
+
+.soc-row-detail {
+  margin: 0 6px 4px 12px;
+  padding: 6px 9px;
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-size: 0.77rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.soc-more {
+  align-self: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.soc-more:hover {
+  background: var(--panel-2);
+}
+
+.mod-ore-chart-btn {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mod-ore-chart-btn:hover {
+  border-color: var(--accent);
+  background: var(--panel-2);
+}

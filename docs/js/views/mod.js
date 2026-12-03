@@ -10,6 +10,7 @@ import { hiddenWhy } from '../core/fmt.js';
 import { loadKeys, syncBridgeOptions, getActiveBridgeBase, analyze } from '../core/keys-model.js';
 import { modKeysBlock } from '../components/keys-list.js';
 import { getModBackTarget } from '../core/view-state.js';
+import { buildOreChartCard, buildDimensionChartCard, oreChartAccordion } from '../components/ore-chart.js';
 
 /** @param {HTMLElement} el @param {string[]} p @param {Store} s */
 export function render(el, [id], s) {
@@ -128,13 +129,47 @@ function formatOreSpawnLine(sp, specialLabels) {
 /** Компактний блок «⛏️ Руди й висоти генерації» на сторінці мода (K43).
  * @param {Store} s @param {OreEntry[]} ores @param {OreSpecialSource[]} specials @param {OreDisabled[]} disabled @param {{ block: string, name: string, y_min: number, y_max: number }[]} miningLayers */
 function renderModOres(s, ores, specials, disabled, miningLayers) {
-  const specialLabels = s.oresData?.meta?.special_labels || {};
-  const oreCard = (/** @type {OreEntry} */ o) => h('div.card', { style: { marginBottom: '8px', padding: '10px 14px' } },
-    h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' } },
-      h('strong', null, o.name),
-      o.en && o.en !== o.name ? h('span.small.muted', null, o.en) : null),
-    h('ul', { style: { margin: '4px 0 0', paddingLeft: '18px', fontSize: '0.9rem' } },
-      o.spawns.map((sp) => formatOreSpawnLine(sp, specialLabels))));
+  const oresMeta = s.oresData?.meta;
+  const specialLabels = oresMeta?.special_labels || {};
+
+  // Загальна карта висот усіх руд цього мода по його вимірах (коли руд ≥ 3)
+  let overviewChart = null;
+  if (ores.length >= 3 && oresMeta?.dims) {
+    const dimIds = [...new Set(ores.flatMap((o) => o.dims || []))];
+    const dimCards = dimIds
+      .map((did) => buildDimensionChartCard(did, ores, oresMeta))
+      .filter(Boolean);
+    if (dimCards.length) {
+      overviewChart = oreChartAccordion(dimCards, { label: 'Карта висот руд мода' });
+    }
+  }
+
+  const oreCard = (/** @type {OreEntry} */ o) => {
+    const chartSlot = h('div');
+    let opened = false;
+    const btn = h('button.mod-ore-chart-btn', {
+      type: 'button',
+      onclick: () => {
+        opened = !opened;
+        btn.textContent = opened ? 'Сховати графік' : 'Графік Y';
+        if (opened) {
+          const card = buildOreChartCard(o, oresMeta);
+          mount(chartSlot, card ? oreChartAccordion([card], { autoOpen: true, headless: true }) : null);
+        } else {
+          mount(chartSlot);
+        }
+      },
+    }, 'Графік Y');
+
+    return h('div.card', { style: { marginBottom: '8px', padding: '10px 14px' } },
+      h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' } },
+        h('strong', null, o.name),
+        o.en && o.en !== o.name ? h('span.small.muted', null, o.en) : null,
+        btn),
+      h('ul', { style: { margin: '4px 0 0', paddingLeft: '18px', fontSize: '0.9rem' } },
+        o.spawns.map((sp) => formatOreSpawnLine(sp, specialLabels))),
+      chartSlot);
+  };
 
   const activeBlock = ores.length > 8
     ? [ores.slice(0, 6).map(oreCard),
@@ -148,6 +183,7 @@ function renderModOres(s, ores, specials, disabled, miningLayers) {
     miningLayers.length ? h('div.card', { style: { marginBottom: '10px', padding: '10px 14px' } },
       h('div', { style: { fontWeight: '600', marginBottom: '4px' } }, 'Шари Виміру видобутку (allthemodium:mining)'),
       h('div.small.muted', null, miningLayers.filter((l) => l.y_max > l.y_min).map((l) => `${l.name}: Y ${l.y_min}..${l.y_max}`).join(' · '))) : null,
+    overviewChart,
     ores.length ? activeBlock : null,
     specials.length ? h('div.card', { style: { marginTop: '8px', padding: '10px 14px' } },
       h('div', { style: { fontWeight: '600', marginBottom: '4px' } }, 'Особливі джерела руд (поза підземними жилами)'),

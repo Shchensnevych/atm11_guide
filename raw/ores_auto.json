@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-02 13:59",
+ "generated": "2026-12-02 16:27",
  "meta": {
   "ores": 132,
   "active_blocks": 309,
@@ -11,49 +11,601 @@
     "name": "Верхній світ",
     "ores": 97,
     "y_min": -64,
-    "y_max": 319
+    "y_max": 319,
+    "profile": {
+     "kind": "open",
+     "kind_uk": "відкритий світ",
+     "y_min": -64,
+     "y_max": 319,
+     "has_ceiling": false,
+     "has_skylight": true,
+     "sea_level": 63,
+     "fluid": "water",
+     "default_block": "minecraft:stone",
+     "bedrock_floor": [
+      -64,
+      -60
+     ],
+     "surface_y": 63,
+     "strata": [
+      {
+       "y_min": -64,
+       "y_max": -60,
+       "role": "bedrock",
+       "label": "Бедрок дна",
+       "block": "minecraft:bedrock"
+      },
+      {
+       "y_min": -59,
+       "y_max": 4,
+       "role": "deep_rock",
+       "label": "Глибинсланець",
+       "block": "minecraft:deepslate"
+      },
+      {
+       "y_min": 5,
+       "y_max": 63,
+       "role": "stone",
+       "label": "Камінь і печери",
+       "block": "minecraft:stone"
+      },
+      {
+       "y_min": 64,
+       "y_max": 319,
+       "role": "surface",
+       "label": "Поверхня, гори й небо"
+      }
+     ],
+     "landmarks": [
+      {
+       "y": -64,
+       "label": "Бедрок",
+       "kind": "bedrock"
+      },
+      {
+       "y": 4,
+       "label": "Глибинсланець ↔ камінь",
+       "kind": "transition"
+      },
+      {
+       "y": 63,
+       "label": "Океан / поверхня",
+       "kind": "fluid"
+      }
+     ],
+     "summary": "Відкритий світ · океан Y 63 · глибинсланець ≤ Y 4 · бедрок дна Y -64..-60",
+     "src": "дані генерації мода Terralith",
+     "ref": "Terralith_26.1_v2.6.1_Neoforge.jar"
+    }
    },
    "allthemodium:mining": {
     "name": "Вимір видобутку",
     "ores": 41,
     "y_min": -64,
-    "y_max": 319
+    "y_max": 319,
+    "profile": {
+     "kind": "flat",
+     "kind_uk": "суперплоский",
+     "y_min": -64,
+     "y_max": 319,
+     "has_ceiling": false,
+     "has_skylight": true,
+     "surface_y": 252,
+     "bedrock_floor": [
+      -64,
+      -64
+     ],
+     "strata": [
+      {
+       "y_min": -64,
+       "y_max": -64,
+       "role": "bedrock",
+       "label": "Корінна порода (бедрок)",
+       "block": "minecraft:bedrock"
+      },
+      {
+       "y_min": -63,
+       "y_max": 0,
+       "role": "end_stone",
+       "label": "Ендерняк",
+       "block": "minecraft:end_stone"
+      },
+      {
+       "y_min": 1,
+       "y_max": 64,
+       "role": "netherrack",
+       "label": "Незерак",
+       "block": "minecraft:netherrack"
+      },
+      {
+       "y_min": 65,
+       "y_max": 128,
+       "role": "deep_rock",
+       "label": "Глибинсланець",
+       "block": "minecraft:deepslate"
+      },
+      {
+       "y_min": 129,
+       "y_max": 247,
+       "role": "stone",
+       "label": "Камінь",
+       "block": "minecraft:stone"
+      },
+      {
+       "y_min": 248,
+       "y_max": 251,
+       "role": "surface",
+       "label": "Земля",
+       "block": "minecraft:dirt"
+      },
+      {
+       "y_min": 252,
+       "y_max": 252,
+       "role": "surface",
+       "label": "Блок трави",
+       "block": "minecraft:grass_block"
+      },
+      {
+       "y_min": 253,
+       "y_max": 319,
+       "role": "sky",
+       "label": "Чисте небо"
+      }
+     ],
+     "landmarks": [
+      {
+       "y": -64,
+       "label": "Бедрок",
+       "kind": "bedrock"
+      },
+      {
+       "y": 1,
+       "label": "Ендерняк / незерак",
+       "kind": "transition"
+      },
+      {
+       "y": 65,
+       "label": "Незерак / глибинсланець",
+       "kind": "transition"
+      },
+      {
+       "y": 129,
+       "label": "Глибинсланець / камінь",
+       "kind": "transition"
+      },
+      {
+       "y": 252,
+       "label": "Поверхня (трава)",
+       "kind": "surface"
+      }
+     ],
+     "summary": "Суперплоский вимір · поверхня на Y 252 · 4 точні шари порід униз до бедроку",
+     "note": "Без печер і природного спавну мобів — руди розподілені строго по шарах порід.",
+     "src": "дані генерації мода AllTheModium",
+     "ref": "allthemodium-26.1.2-4.2.0.jar"
+    }
    },
    "minecraft:the_nether": {
     "name": "Незер",
     "ores": 51,
     "y_min": 0,
-    "y_max": 127
+    "y_max": 127,
+    "profile": {
+     "kind": "cavern",
+     "kind_uk": "печерний зі стелею",
+     "y_min": 0,
+     "y_max": 127,
+     "y_top": 255,
+     "has_ceiling": true,
+     "has_skylight": false,
+     "sea_level": 32,
+     "fluid": "lava",
+     "default_block": "minecraft:netherrack",
+     "bedrock_floor": [
+      0,
+      4
+     ],
+     "bedrock_roof": [
+      123,
+      127
+     ],
+     "strata": [
+      {
+       "y_min": 0,
+       "y_max": 4,
+       "role": "bedrock",
+       "label": "Бедрок дна",
+       "block": "minecraft:bedrock"
+      },
+      {
+       "y_min": 5,
+       "y_max": 32,
+       "role": "lava",
+       "label": "Незерак і море лави (до Y 32)",
+       "block": "minecraft:netherrack"
+      },
+      {
+       "y_min": 33,
+       "y_max": 122,
+       "role": "netherrack",
+       "label": "Печери (незерак)",
+       "block": "minecraft:netherrack"
+      },
+      {
+       "y_min": 123,
+       "y_max": 127,
+       "role": "bedrock",
+       "label": "Бедрокова стеля",
+       "block": "minecraft:bedrock"
+      }
+     ],
+     "landmarks": [
+      {
+       "y": 0,
+       "label": "Бедрок дна",
+       "kind": "bedrock"
+      },
+      {
+       "y": 32,
+       "label": "Море лави",
+       "kind": "fluid"
+      },
+      {
+       "y": 127,
+       "label": "Бедрокова стеля",
+       "kind": "ceiling"
+      }
+     ],
+     "summary": "Печерний зі стелею · стеля Y 123..127 · море лави Y 32 · бедрок дна Y 0..4",
+     "note": "Вище бедрокової стелі (Y 128..255) — дах виміру (руди там не генеруються).",
+     "src": "дані генерації Minecraft",
+     "ref": "minecraft-26.1.2-client.jar"
+    }
    },
    "minecraft:the_end": {
     "name": "Енд",
     "ores": 43,
     "y_min": 0,
-    "y_max": 383
+    "y_max": 383,
+    "profile": {
+     "kind": "islands",
+     "kind_uk": "летючі острови над порожнечею",
+     "y_min": 0,
+     "y_max": 383,
+     "noise_y_max": 287,
+     "has_ceiling": false,
+     "has_skylight": true,
+     "default_block": "minecraft:end_stone",
+     "strata": [
+      {
+       "y_min": 0,
+       "y_max": 287,
+       "role": "end_stone",
+       "label": "Острови (ендерняк)",
+       "block": "minecraft:end_stone"
+      },
+      {
+       "y_min": 288,
+       "y_max": 383,
+       "role": "sky",
+       "label": "Порожній простір вище"
+      }
+     ],
+     "landmarks": [
+      {
+       "y": 0,
+       "label": "Порожнеча (без бедроку)",
+       "kind": "void"
+      },
+      {
+       "y": 287,
+       "label": "Верх островів",
+       "kind": "surface"
+      }
+     ],
+     "summary": "Летючі острови над порожнечею · острови Y 0..287 · без бедроку",
+     "src": "дані генерації мода Nullscape",
+     "ref": "Nullscape_26.1.2_v1.2.20.jar"
+    }
    },
    "allthemodium:the_other": {
     "name": "Інший світ",
     "ores": 27,
     "y_min": -64,
-    "y_max": 447
+    "y_max": 447,
+    "profile": {
+     "kind": "open",
+     "kind_uk": "відкритий світ (сухий)",
+     "y_min": -64,
+     "y_max": 447,
+     "noise_y_max": 319,
+     "has_ceiling": false,
+     "has_skylight": true,
+     "sea_level": 63,
+     "default_block": "allthemodium:ancient_stone",
+     "bedrock_floor": [
+      -64,
+      -60
+     ],
+     "surface_y": 63,
+     "strata": [
+      {
+       "y_min": -64,
+       "y_max": -60,
+       "role": "bedrock",
+       "label": "Бедрок дна",
+       "block": "minecraft:bedrock"
+      },
+      {
+       "y_min": -59,
+       "y_max": 4,
+       "role": "deep_rock",
+       "label": "Глибинсланець",
+       "block": "minecraft:deepslate"
+      },
+      {
+       "y_min": 5,
+       "y_max": 63,
+       "role": "stone",
+       "label": "Давній камінь Іншого світу (підземелля)",
+       "block": "allthemodium:ancient_stone"
+      },
+      {
+       "y_min": 64,
+       "y_max": 319,
+       "role": "surface",
+       "label": "Рельєф і поверхня"
+      },
+      {
+       "y_min": 320,
+       "y_max": 447,
+       "role": "sky",
+       "label": "Небо"
+      }
+     ],
+     "landmarks": [
+      {
+       "y": -64,
+       "label": "Бедрок",
+       "kind": "bedrock"
+      },
+      {
+       "y": 4,
+       "label": "Глибинсланець ↔ давній камінь",
+       "kind": "transition"
+      },
+      {
+       "y": 63,
+       "label": "Рівень поверхні",
+       "kind": "surface"
+      }
+     ],
+     "summary": "Відкритий світ (сухий) · поверхня ~Y 63 · глибинсланець ≤ Y 4 · бедрок дна Y -64..-60",
+     "src": "дані генерації мода AllTheModium",
+     "ref": "allthemodium-26.1.2-4.2.0.jar"
+    }
    },
    "undergarden:undergarden": {
     "name": "Підземний сад",
     "ores": 9,
     "y_min": -64,
-    "y_max": 127
+    "y_max": 127,
+    "profile": {
+     "kind": "cavern",
+     "kind_uk": "печерний зі стелею",
+     "y_min": -64,
+     "y_max": 127,
+     "has_ceiling": true,
+     "has_skylight": false,
+     "sea_level": 32,
+     "fluid": "water",
+     "default_block": "undergarden:depthrock",
+     "bedrock_floor": [
+      -64,
+      -60
+     ],
+     "bedrock_roof": [
+      123,
+      127
+     ],
+     "strata": [
+      {
+       "y_min": -64,
+       "y_max": -60,
+       "role": "bedrock",
+       "label": "Бедрок дна",
+       "block": "minecraft:bedrock"
+      },
+      {
+       "y_min": -59,
+       "y_max": 2,
+       "role": "deep_rock",
+       "label": "Жахокамінь (Dreadrock)",
+       "block": "undergarden:dreadrock"
+      },
+      {
+       "y_min": 3,
+       "y_max": 32,
+       "role": "water",
+       "label": "Глибинний камінь і підземні води (до Y 32)",
+       "block": "undergarden:depthrock"
+      },
+      {
+       "y_min": 33,
+       "y_max": 122,
+       "role": "stone",
+       "label": "Печери (глибинний камінь)",
+       "block": "undergarden:depthrock"
+      },
+      {
+       "y_min": 123,
+       "y_max": 127,
+       "role": "bedrock",
+       "label": "Бедрокова стеля",
+       "block": "minecraft:bedrock"
+      }
+     ],
+     "landmarks": [
+      {
+       "y": -64,
+       "label": "Бедрок дна",
+       "kind": "bedrock"
+      },
+      {
+       "y": 2,
+       "label": "Жахокамінь ↔ глибинний камінь",
+       "kind": "transition"
+      },
+      {
+       "y": 32,
+       "label": "Підземні води",
+       "kind": "fluid"
+      },
+      {
+       "y": 127,
+       "label": "Бедрокова стеля",
+       "kind": "ceiling"
+      }
+     ],
+     "summary": "Печерний зі стелею · стеля Y 123..127 · підземні води Y 32 · жахокамінь ≤ Y 2 · бедрок дна Y -64..-60",
+     "src": "дані генерації мода The Undergarden",
+     "ref": "The_Undergarden-26.1.2-0.9.8.jar"
+    }
    },
    "aether_ii:aether_holy_isles": {
     "name": "Святі острови Етеру",
     "ores": 7,
     "y_min": -32,
-    "y_max": 383
+    "y_max": 383,
+    "profile": {
+     "kind": "islands",
+     "kind_uk": "летючі острови над порожнечею",
+     "y_min": -32,
+     "y_max": 383,
+     "noise_y_min": 0,
+     "has_ceiling": false,
+     "has_skylight": true,
+     "default_block": "aether_ii:holystone",
+     "surface_y": 110,
+     "strata": [
+      {
+       "y_min": -32,
+       "y_max": -1,
+       "role": "void",
+       "label": "Порожнеча знизу (без бедроку)"
+      },
+      {
+       "y_min": 0,
+       "y_max": 95,
+       "role": "deep_rock",
+       "label": "Нижній шар (підсланець)",
+       "block": "aether_ii:undershale"
+      },
+      {
+       "y_min": 96,
+       "y_max": 110,
+       "role": "stone",
+       "label": "Ядро островів (святокамінь)",
+       "block": "aether_ii:holystone"
+      },
+      {
+       "y_min": 111,
+       "y_max": 383,
+       "role": "surface",
+       "label": "Високогір’я й небо"
+      }
+     ],
+     "landmarks": [
+      {
+       "y": 0,
+       "label": "Порожнеча (без бедроку)",
+       "kind": "void"
+      },
+      {
+       "y": 95,
+       "label": "Підсланець ↔ святокамінь",
+       "kind": "transition"
+      },
+      {
+       "y": 110,
+       "label": "Поверхня островів",
+       "kind": "surface"
+      }
+     ],
+     "summary": "Летючі острови над порожнечею · поверхня ~Y 110 · підсланець ≤ Y 95 · без бедроку",
+     "src": "дані генерації мода The Aether II",
+     "ref": "aether_ii-26.1.2-alpha.4.1-neoforge.jar"
+    }
    },
    "stellaris:moon": {
     "name": "Місяць (Stellaris)",
     "ores": 3,
     "y_min": -64,
-    "y_max": 255
+    "y_max": 255,
+    "profile": {
+     "kind": "open",
+     "kind_uk": "відкритий світ (сухий, без мобів)",
+     "y_min": -64,
+     "y_max": 255,
+     "has_ceiling": false,
+     "has_skylight": true,
+     "default_block": "stellaris:moon_stone",
+     "no_mobs": true,
+     "bedrock_floor": [
+      -64,
+      -60
+     ],
+     "surface_y": 60,
+     "strata": [
+      {
+       "y_min": -64,
+       "y_max": -60,
+       "role": "bedrock",
+       "label": "Бедрок дна",
+       "block": "minecraft:bedrock"
+      },
+      {
+       "y_min": -59,
+       "y_max": -4,
+       "role": "deep_rock",
+       "label": "Місячний глибинсланець",
+       "block": "stellaris:moon_deepslate"
+      },
+      {
+       "y_min": -3,
+       "y_max": 60,
+       "role": "stone",
+       "label": "Місячний камінь",
+       "block": "stellaris:moon_stone"
+      },
+      {
+       "y_min": 61,
+       "y_max": 255,
+       "role": "surface",
+       "label": "Поверхня, кратери й небо"
+      }
+     ],
+     "landmarks": [
+      {
+       "y": -64,
+       "label": "Бедрок",
+       "kind": "bedrock"
+      },
+      {
+       "y": -4,
+       "label": "Місячний глибинсланець ↔ камінь",
+       "kind": "transition"
+      },
+      {
+       "y": 60,
+       "label": "Поверхня (місячний пісок)",
+       "kind": "surface"
+      }
+     ],
+     "summary": "Відкритий світ (сухий, без мобів) · поверхня ~Y 60 · місячний глибинсланець ≤ Y -4 · бедрок дна Y -64..-60",
+     "src": "дані генерації мода Stellaris",
+     "ref": "stellaris-26.1.2-neoforge-2.0.7.jar"
+    }
    }
   },
   "mining_layers": [

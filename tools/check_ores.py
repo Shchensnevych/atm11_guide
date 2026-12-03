@@ -99,7 +99,30 @@ def run():
     assert 'justdirethings:raw_ferricore_ore' in sp_ids, 'Just Dire Things goospread має бути у special_sources[]'
     assert 'stellaris:novite_ore' in sp_ids, 'stellaris:novite_ore має бути у special_sources[]'
 
-    print(f'check_ores: OK ({len(ores)} руд, {meta.get("spawns")} спавнів, {len(disabled)} вимкнених, {len(special)} спец.джерел, {len(meta.get("dims") or {})} вимірів)')
+    # 7. Універсальні профілі будови всіх вимірів (для графіків висот і розрізів)
+    dims = meta.get('dims') or {}
+    for did, info in dims.items():
+        p = info.get('profile')
+        assert isinstance(p, dict), f'{did}: відсутній profile'
+        assert p.get('kind') in ('flat', 'cavern', 'islands', 'open'), f'{did}: невідомий kind={p.get("kind")}'
+        assert p.get('summary') and p.get('kind_uk'), f'{did}: порожній summary / kind_uk'
+        strata = p.get('strata') or []
+        assert len(strata) >= 2, f'{did}: замало шарів strata ({len(strata)})'
+        assert strata[0]['y_min'] == info['y_min'], f'{did}: strata[0].y_min != dim.y_min'
+        assert strata[-1]['y_max'] == info['y_max'], f'{did}: strata[-1].y_max != dim.y_max'
+        for i, st in enumerate(strata):
+            assert st['y_min'] <= st['y_max'], f'{did}: stratum y_min > y_max'
+            if i > 0:
+                assert st['y_min'] == strata[i - 1]['y_max'] + 1, f'{did}: розрив у strata між {strata[i-1]["y_max"]} і {st["y_min"]}'
+        for lm in p.get('landmarks') or []:
+            assert info['y_min'] <= lm['y'] <= info['y_max'], f'{did}: landmark поза межами Y ({lm})'
+    assert dims['allthemodium:mining']['profile']['kind'] == 'flat' and dims['allthemodium:mining']['profile']['surface_y'] == 252
+    assert dims['minecraft:the_nether']['profile']['kind'] == 'cavern' and dims['minecraft:the_nether']['profile']['sea_level'] == 32
+    assert dims['minecraft:the_end']['profile']['kind'] == 'islands'
+    assert dims['aether_ii:aether_holy_isles']['profile']['kind'] == 'islands' and dims['aether_ii:aether_holy_isles']['profile']['surface_y'] == 110
+    assert dims['stellaris:moon']['profile']['surface_y'] == 60
+
+    print(f'check_ores: OK ({len(ores)} руд, {meta.get("spawns")} спавнів, {len(disabled)} вимкнених, {len(special)} спец.джерел, {len(dims)} вимірів + профілі)')
 
 if __name__ == '__main__':
     run()

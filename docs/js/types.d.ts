@@ -46,8 +46,13 @@ interface OreEntry { id: string; mod: string; mod_name: string; material: string
   tag?: string; blocks: string[]; dims: string[]; spawns: OreSpawn[]; }
 interface OreDisabled { id: string; mod: string; mod_name: string; name: string; en?: string; blocks?: string[]; reason: string; src?: string; ref?: string; }
 interface OreSpecialSource { id: string; mod: string; mod_name: string; name: string; en?: string; blocks?: string[]; dim?: string; dim_uk?: string; how: string; src?: string; ref?: string; }
+interface OreDimProfile { kind: 'flat' | 'cavern' | 'islands' | 'open' | string; kind_uk: string; y_min: number; y_max: number; y_top?: number;
+  has_ceiling?: boolean; has_skylight?: boolean; sea_level?: number; fluid?: 'water' | 'lava' | string; surface_y?: number; no_mobs?: boolean;
+  strata: { y_min: number; y_max: number; role: string; label: string; block?: string }[];
+  landmarks: { y: number; label: string; kind: string }[];
+  summary: string; note?: string; src?: string; ref?: string; }
 interface OresData { generated?: string; meta?: { ores?: number; active_blocks?: number; spawns?: number; disabled?: number; special_sources?: number;
-  dims?: Record<string, { name: string; ores: number; y_min: number; y_max: number }>;
+  dims?: Record<string, { name: string; ores: number; y_min: number; y_max: number; profile?: OreDimProfile }>;
   mining_layers?: { block: string; name: string; y_min: number; y_max: number }[];
   overworld_clones_note?: string; special_labels?: Record<string, string>; };
   ores: OreEntry[]; disabled: OreDisabled[]; special_sources: OreSpecialSource[]; }

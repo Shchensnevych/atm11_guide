@@ -787,6 +787,12 @@ def main():
                     put('pf', f'{ns}:{rest[len("worldgen/placed_feature/"): -5]}', src, obj)
                 elif rest.startswith('tags/worldgen/biome/'):
                     btags[f'{ns}:{rest[len("tags/worldgen/biome/"): -5]}'].append((src, obj))
+                elif rest.startswith('dimension/'):
+                    put('dim', f'{ns}:{rest[len("dimension/"): -5]}', src, obj)
+                elif rest.startswith('dimension_type/'):
+                    put('dimtype', f'{ns}:{rest[len("dimension_type/"): -5]}', src, obj)
+                elif rest.startswith('worldgen/noise_settings/'):
+                    put('noise', f'{ns}:{rest[len("worldgen/noise_settings/"): -5]}', src, obj)
 
     # 3. kubejs/dynamic_data (за index.json — як read_dynamic_data.js у грі)
     dd_dir = os.path.join(MC, 'kubejs', 'dynamic_data')
@@ -902,6 +908,7 @@ def main():
     dim_biomes = {}
     dim_bounds = {}
     dim_flat_layers = {}
+    dim_flat_ordered = {}
     mining_layers_meta = []
 
     def dt_bounds(dt_ref):
@@ -921,6 +928,7 @@ def main():
             fl = flat_layer_bounds(obj, bnds[0])
             if fl:
                 dim_flat_layers[did] = fl[0]
+                dim_flat_ordered[did] = fl[1]
                 if did == 'allthemodium:mining':
                     mining_layers_meta = fl[1]
         else:
@@ -963,7 +971,8 @@ def main():
     }
     for did, (_, obj) in stores['dim'].items():
         gen = obj.get('generator') or {}
-        if norm_id(gen.get('type', '')) == 'minecraft:noise' and gen.get('settings'):
+        gtype = norm_id(gen.get('type', ''))
+        if gtype != 'minecraft:flat' and gen.get('settings'):
             dim_noise_ref[did] = norm_id(gen['settings']) if isinstance(gen['settings'], str) else gen['settings']
 
     dim_default_block = {}
@@ -1524,6 +1533,342 @@ def main():
         else:
             unaccounted.append({'id': b, 'mod': ns, 'name': uk_n})
 
+    # 8. Універсальний профіль будови кожного виміру (шари порід, бедрок дна/стелі, рівень моря/лави/поверхні)
+    def resolve_y_anchor(anc, mn, top_excl):
+        if not isinstance(anc, dict):
+            return None
+        if 'absolute' in anc:
+            return int(anc['absolute'])
+        if 'above_bottom' in anc:
+            return mn + int(anc['above_bottom'])
+        if 'below_top' in anc:
+            return top_excl - int(anc['below_top'])
+        return None
+
+    def block_label_uk(bid):
+        if not bid:
+            return ''
+        if bid in HOST_LABELS:
+            return HOST_LABELS[bid]
+        nv = names_items.get(bid)
+        if isinstance(nv, list) and nv and nv[0]:
+            return nv[0]
+        return bid.split(':')[-1].replace('_', ' ')
+
+    def stratum_role(bid):
+        low = str(bid or '').lower()
+        if 'bedrock' in low: return 'bedrock'
+        if 'end_stone' in low: return 'end_stone'
+        if 'netherrack' in low or 'blackstone' in low or 'basalt' in low: return 'netherrack'
+        if any(k in low for k in ('deepslate', 'dreadrock', 'undershale', 'shiverstone')): return 'deep_rock'
+        if any(k in low for k in ('grass', 'dirt', 'sand', 'regolith', 'soil')): return 'surface'
+        if 'lava' in low: return 'lava'
+        if 'water' in low: return 'water'
+        return 'stone'
+
+    def scan_surface_rule(node, out_grads, out_yabove, inverted=False):
+        if isinstance(node, dict):
+            t = norm_id(node.get('type', ''))
+            if t == 'minecraft:condition':
+                it = node.get('if_true') or {}
+                tr = node.get('then_run') or {}
+                it_t = norm_id(it.get('type', '')) if isinstance(it, dict) else ''
+                blk = None
+                if isinstance(tr, dict) and norm_id(tr.get('type', '')) == 'minecraft:block':
+                    blk = norm_id((tr.get('result_state') or {}).get('Name', ''))
+                if it_t == 'minecraft:vertical_gradient':
+                    out_grads.append((inverted, norm_id(it.get('random_name', '')), it.get('true_at_and_below'), it.get('false_at_and_above'), blk))
+                elif it_t == 'minecraft:not' and isinstance(it.get('invert'), dict) and norm_id(it['invert'].get('type', '')) == 'minecraft:vertical_gradient':
+                    iv = it['invert']
+                    out_grads.append((not inverted, norm_id(iv.get('random_name', '')), iv.get('true_at_and_below'), iv.get('false_at_and_above'), blk))
+                elif it_t == 'minecraft:y_above' and not inverted and blk:
+                    out_yabove.append((it.get('anchor'), blk, bool(it.get('add_stone_depth')), int(it.get('surface_depth_multiplier') or 0)))
+                scan_surface_rule(tr, out_grads, out_yabove, inverted)
+                return
+            for v in node.values():
+                scan_surface_rule(v, out_grads, out_yabove, inverted)
+        elif isinstance(node, list):
+            for v in node:
+                scan_surface_rule(v, out_grads, out_yabove, inverted)
+
+    def cap1(s):
+        s = str(s or '').strip()
+        return (s[0].upper() + s[1:]) if s else s
+
+    def low1(s):
+        s = str(s or '').strip()
+        return (s[0].lower() + s[1:]) if s else s
+
+    def short_rock(s):
+        return re.sub(r'\s*\([^)]*\)', '', str(s or '')).strip()
+
+    def compact_transition(lo_lbl, hi_lbl, sep=' ↔ '):
+        """Формує лаконічний підпис межі двох порід без дублювання прикметника чи назви виміру."""
+        a = re.sub(r'\s+[А-ЯІЇЄҐ][а-яіїєґ’\'-]+(?:\s+[а-яіїєґ’\'-]+)?$', '', short_rock(lo_lbl)).strip()
+        b = re.sub(r'\s+[А-ЯІЇЄҐ][а-яіїєґ’\'-]+(?:\s+[а-яіїєґ’\'-]+)?$', '', short_rock(hi_lbl)).strip()
+        aw, bw = a.split(), b.split()
+        if len(aw) >= 2 and len(bw) >= 2 and aw[0].lower() == bw[0].lower():
+            b = ' '.join(bw[1:])
+        return f'{cap1(a)}{sep}{low1(b)}'
+
+    def build_dim_profile(did):
+        mn, top_y, lmax = dim_bounds[did]
+        dim_rec = stores['dim'].get(did)
+        dim_src, dim_obj = dim_rec if dim_rec else ('', {})
+        dt_ref = dim_obj.get('type') if isinstance(dim_obj.get('type'), str) else did
+        dt_rec = stores['dimtype'].get(dt_ref)
+        dt_src, dt_obj = dt_rec if dt_rec else ('', dim_obj.get('type') if isinstance(dim_obj.get('type'), dict) else {})
+        has_ceiling = bool(dt_obj.get('has_ceiling', False))
+        has_skylight = bool(dt_obj.get('has_skylight', not has_ceiling))
+
+        # 1. Суперплоский вимір (minecraft:flat — точні шари з dimension JSON)
+        if did in dim_flat_ordered:
+            flat_l = dim_flat_ordered[did]
+            strata = []
+            landmarks = []
+            prev_role_blk = None
+            surface_y = None
+            bf = None
+            for lay in flat_l:
+                b = lay['block']
+                lo, hi = lay['y_min'], lay['y_max']
+                lbl = cap1(block_label_uk(b))
+                role = stratum_role(b)
+                if role == 'bedrock' and lo == mn:
+                    bf = [lo, hi]
+                if b not in ('minecraft:air', 'minecraft:cave_air', 'minecraft:void_air'):
+                    surface_y = hi
+                strata.append({'y_min': lo, 'y_max': hi, 'role': role, 'label': lbl, 'block': b})
+                if role == 'bedrock' and lo == mn:
+                    landmarks.append({'y': lo, 'label': 'Бедрок', 'kind': 'bedrock'})
+                elif prev_role_blk and prev_role_blk != 'minecraft:bedrock' and (hi - lo) >= 16:
+                    landmarks.append({'y': lo, 'label': compact_transition(block_label_uk(prev_role_blk), block_label_uk(b), ' / '), 'kind': 'transition'})
+                prev_role_blk = b
+            if surface_y is not None:
+                top_blk = flat_l[-1]['block'] if flat_l else ''
+                top_lbl = 'трава' if top_blk == 'minecraft:grass_block' else low1(short_rock(block_label_uk(top_blk)))
+                landmarks.append({'y': surface_y, 'label': f'Поверхня ({top_lbl})', 'kind': 'surface'})
+                if surface_y < lmax:
+                    strata.append({'y_min': surface_y + 1, 'y_max': lmax, 'role': 'sky', 'label': 'Чисте небо'})
+            rock_cnt = sum(1 for l in flat_l if (l['y_max'] - l['y_min'] + 1) >= 16)
+            rc_word = 'точний шар' if rock_cnt == 1 else ('точні шари' if 2 <= rock_cnt <= 4 else 'точних шарів')
+            summary = f'Суперплоский вимір · поверхня на Y {surface_y} · {rock_cnt} {rc_word} порід униз до бедроку' if surface_y is not None else 'Суперплоский вимір'
+            note = 'Без печер і природного спавну мобів — руди розподілені строго по шарах порід.' if did == 'allthemodium:mining' else None
+            src_ref = dim_src or dt_src
+            p = {
+                'kind': 'flat',
+                'kind_uk': 'суперплоский',
+                'y_min': mn,
+                'y_max': lmax,
+                'has_ceiling': has_ceiling,
+                'has_skylight': has_skylight,
+                'surface_y': surface_y,
+                'bedrock_floor': bf,
+                'strata': strata,
+                'landmarks': landmarks,
+                'summary': summary,
+                'note': note,
+                'src': pretty_source(src_ref, mods_name, jar_to_mod) if src_ref else None,
+                'ref': src_ref or None,
+            }
+            return {k: v for k, v in p.items() if v is not None}
+
+        # 2. Noise-вимір (з worldgen/noise_settings)
+        nref = dim_noise_ref.get(did)
+        nrec = stores['noise'].get(nref) if isinstance(nref, str) else None
+        n_src, nobj = nrec if nrec else ('', nref if isinstance(nref, dict) else {})
+        noise_box = nobj.get('noise') or {}
+        n_min = int(noise_box.get('min_y', mn))
+        n_h = int(noise_box.get('height', lmax - mn + 1))
+        n_max = n_min + n_h - 1
+        sea = nobj.get('sea_level')
+        sea = int(sea) if isinstance(sea, (int, float)) else None
+        def_blk = norm_id((nobj.get('default_block') or {}).get('Name', ''))
+        def_fl = norm_id((nobj.get('default_fluid') or {}).get('Name', ''))
+        no_mobs = bool(nobj.get('disable_mob_generation', False))
+        fluid_kind = 'lava' if def_fl == 'minecraft:lava' else ('water' if def_fl == 'minecraft:water' else None)
+
+        grads, yaboves = [], []
+        scan_surface_rule(nobj.get('surface_rule'), grads, yaboves)
+        bf = br = None
+        sub_rock = None   # (y_lo, y_hi, block_id, label)
+        island_surf = None
+        for inv, rname, tb, fa, blk in grads:
+            y_tb = resolve_y_anchor(tb, n_min, n_max + 1)
+            y_fa = resolve_y_anchor(fa, n_min, n_max + 1)
+            if y_tb is None or y_fa is None:
+                continue
+            lo_g, hi_g = min(y_tb, y_fa), max(y_tb, y_fa)
+            if not inv and (blk == 'minecraft:bedrock' or rname.endswith(':bedrock_floor')):
+                bf = [mn, max(mn, hi_g - 1)]
+            elif inv and (blk == 'minecraft:bedrock' or rname.endswith(':bedrock_roof')):
+                br = [min(n_max, lo_g), n_max]
+            elif not inv and (stratum_role(blk or rname) == 'deep_rock'):
+                b_eff = blk or (rname if ':' in rname else '')
+                if sub_rock is None:
+                    sub_rock = (lo_g, hi_g, b_eff, block_label_uk(b_eff))
+            elif inv and any(k in (rname + ' ' + str(blk or '')).lower() for k in ('grass', 'surface')):
+                if island_surf is None and n_min < lo_g < n_max:
+                    island_surf = (lo_g + hi_g) // 2
+
+        regolith_y = None
+        for anc, blk, add_sd, sd_mul in yaboves:
+            if stratum_role(blk) == 'surface' and not add_sd:
+                yv = resolve_y_anchor(anc, n_min, n_max + 1)
+                if yv is not None and mn + 24 <= yv <= lmax - 24:
+                    regolith_y = (yv, block_label_uk(blk))
+                    break
+
+        is_islands = (not has_ceiling) and (bf is None) and (sea is not None and sea < mn)
+        if has_ceiling:
+            kind, kind_uk = 'cavern', 'печерний зі стелею'
+        elif is_islands:
+            kind, kind_uk = 'islands', 'летючі острови над порожнечею'
+        else:
+            kind = 'open'
+            if fluid_kind is None and no_mobs:
+                kind_uk = 'відкритий світ (сухий, без мобів)'
+            elif fluid_kind is None:
+                kind_uk = 'відкритий світ (сухий)'
+            else:
+                kind_uk = 'відкритий світ'
+
+        def_blk_uk = block_label_uk(def_blk) or 'основна порода'
+        def_short = short_rock(def_blk_uk)
+        def_role = stratum_role(def_blk)
+        strata = []
+        landmarks = []
+        surface_y = None
+        cur_y = mn
+
+        def add_st(lo, hi, role, label, block=None):
+            if lo > hi: return
+            rec = {'y_min': lo, 'y_max': hi, 'role': role, 'label': cap1(label)}
+            if block: rec['block'] = block
+            strata.append(rec)
+
+        if kind == 'islands':
+            if n_min > mn:
+                add_st(mn, n_min - 1, 'void', 'Порожнеча знизу (без бедроку)')
+            landmarks.append({'y': max(mn, n_min), 'label': 'Порожнеча (без бедроку)', 'kind': 'void'})
+            cur_y = max(mn, n_min)
+            if sub_rock:
+                mid = (sub_rock[0] + sub_rock[1]) // 2
+                sr_short = short_rock(sub_rock[3])
+                add_st(cur_y, mid, 'deep_rock', f'Нижній шар ({sr_short})', sub_rock[2])
+                landmarks.append({'y': mid, 'label': compact_transition(sub_rock[3], def_blk_uk), 'kind': 'transition'})
+                cur_y = mid + 1
+            if island_surf is not None and island_surf > cur_y:
+                add_st(cur_y, island_surf, def_role, f'Ядро островів ({def_short})', def_blk)
+                landmarks.append({'y': island_surf, 'label': 'Поверхня островів', 'kind': 'surface'})
+                surface_y = island_surf
+                cur_y = island_surf + 1
+                add_st(cur_y, min(lmax, n_max), 'surface', 'Високогір’я й небо')
+            else:
+                add_st(cur_y, min(lmax, n_max), def_role, f'Острови ({def_short})', def_blk)
+                if n_max < lmax:
+                    landmarks.append({'y': n_max, 'label': 'Верх островів', 'kind': 'surface'})
+                    add_st(n_max + 1, lmax, 'sky', 'Порожній простір вище')
+        else:
+            if bf:
+                add_st(bf[0], bf[1], 'bedrock', 'Бедрок дна', 'minecraft:bedrock')
+                landmarks.append({'y': bf[0], 'label': 'Бедрок дна' if has_ceiling else 'Бедрок', 'kind': 'bedrock'})
+                cur_y = bf[1] + 1
+            ceil_lo = (br[0] - 1) if br else min(lmax, n_max)
+            if sub_rock:
+                mid = (sub_rock[0] + sub_rock[1]) // 2
+                if mid >= cur_y:
+                    add_st(cur_y, mid, 'deep_rock', sub_rock[3], sub_rock[2])
+                    landmarks.append({'y': mid, 'label': compact_transition(sub_rock[3], def_blk_uk), 'kind': 'transition'})
+                    cur_y = mid + 1
+            if has_ceiling:
+                if sea is not None and cur_y <= sea < ceil_lo:
+                    fl_lbl = 'Море лави' if fluid_kind == 'lava' else 'Підземні води'
+                    add_st(cur_y, sea, fluid_kind or def_role, f'{def_short} і {fl_lbl.lower()} (до Y {sea})', def_blk)
+                    landmarks.append({'y': sea, 'label': fl_lbl, 'kind': 'fluid'})
+                    cur_y = sea + 1
+                add_st(cur_y, ceil_lo, def_role, f'Печери ({def_short})', def_blk)
+                if br:
+                    add_st(br[0], br[1], 'bedrock', 'Бедрокова стеля', 'minecraft:bedrock')
+                    landmarks.append({'y': br[1], 'label': 'Бедрокова стеля', 'kind': 'ceiling'})
+            else:
+                # Відкритий світ: рівень океану, поверхневий реголіт (для сухих планет із sea=0) або базовий рельєф
+                if fluid_kind and sea is not None and cur_y <= sea <= ceil_lo:
+                    fl_lbl = 'Океан / поверхня' if fluid_kind == 'water' else 'Рівень лави'
+                    add_st(cur_y, sea, def_role, f'{def_short} і печери', def_blk)
+                    landmarks.append({'y': sea, 'label': fl_lbl, 'kind': 'fluid'})
+                    surface_y = sea
+                    cur_y = sea + 1
+                    add_st(cur_y, ceil_lo, 'surface', 'Поверхня, гори й небо')
+                elif regolith_y is not None and cur_y <= regolith_y[0] < ceil_lo:
+                    add_st(cur_y, regolith_y[0], def_role, def_blk_uk, def_blk)
+                    landmarks.append({'y': regolith_y[0], 'label': f'Поверхня ({low1(short_rock(regolith_y[1]))})', 'kind': 'surface'})
+                    surface_y = regolith_y[0]
+                    cur_y = regolith_y[0] + 1
+                    add_st(cur_y, ceil_lo, 'surface', 'Поверхня, кратери й небо')
+                elif sea is not None and sea > 0 and sea < ceil_lo:
+                    add_st(cur_y, sea, def_role, f'{def_short} (підземелля)', def_blk)
+                    landmarks.append({'y': sea, 'label': 'Рівень поверхні', 'kind': 'surface'})
+                    surface_y = sea
+                    cur_y = sea + 1
+                    add_st(cur_y, ceil_lo, 'surface', 'Рельєф і поверхня')
+                else:
+                    add_st(cur_y, ceil_lo, def_role, def_blk_uk, def_blk)
+                if ceil_lo < lmax:
+                    add_st(ceil_lo + 1, lmax, 'sky', 'Небо')
+
+        # 1-рядковий людський підсумок особливостей виміру
+        sbits = [cap1(kind_uk)]
+        if br:
+            sbits.append(f'стеля Y {br[0]}..{br[1]}')
+        if kind != 'islands' and fluid_kind == 'lava' and sea is not None and sea >= mn:
+            sbits.append(f'море лави Y {sea}')
+        elif kind != 'islands' and fluid_kind == 'water' and sea is not None and sea >= mn and has_ceiling:
+            sbits.append(f'підземні води Y {sea}')
+        elif kind != 'islands' and fluid_kind == 'water' and sea is not None and sea >= mn:
+            sbits.append(f'океан Y {sea}')
+        elif surface_y is not None:
+            sbits.append(f'поверхня ~Y {surface_y}')
+        if sub_rock:
+            sbits.append(f'{short_rock(sub_rock[3])} ≤ Y {(sub_rock[0] + sub_rock[1]) // 2}')
+        if kind == 'islands' and not sub_rock:
+            sbits.append(f'острови Y {n_min}..{n_max}')
+        if bf:
+            sbits.append(f'бедрок дна Y {bf[0]}..{bf[1]}')
+        elif kind == 'islands':
+            sbits.append('без бедроку')
+
+        note = None
+        if has_ceiling and top_y > lmax:
+            note = f'Вище бедрокової стелі (Y {lmax + 1}..{top_y}) — дах виміру (руди там не генеруються).'
+
+        src_ref = n_src or dim_src or dt_src
+        p = {
+            'kind': kind,
+            'kind_uk': kind_uk,
+            'y_min': mn,
+            'y_max': lmax,
+            'y_top': top_y if top_y > lmax else None,
+            'noise_y_min': n_min if n_min != mn else None,
+            'noise_y_max': n_max if n_max != lmax else None,
+            'has_ceiling': has_ceiling,
+            'has_skylight': has_skylight,
+            'sea_level': sea if (sea is not None and sea >= mn and (fluid_kind is not None or sea > 0)) else None,
+            'fluid': fluid_kind if kind != 'islands' else None,
+            'default_block': def_blk or None,
+            'no_mobs': True if no_mobs else None,
+            'bedrock_floor': bf,
+            'bedrock_roof': br,
+            'surface_y': surface_y,
+            'strata': strata,
+            'landmarks': landmarks,
+            'summary': ' · '.join(sbits),
+            'note': note,
+            'src': pretty_source(src_ref, mods_name, jar_to_mod) if src_ref else None,
+            'ref': src_ref or None,
+        }
+        return {k: v for k, v in p.items() if v is not None}
+
     # Збираємо вихідний JSON
     dims_summary = {}
     for o in ores_list:
@@ -1538,7 +1883,16 @@ def main():
             'spawns': sum(len(o['spawns']) for o in ores_list),
             'disabled': len(disabled_list),
             'special_sources': len(special_sources),
-            'dims': {d: {'name': dim_uk_name(d), 'ores': cnt, 'y_min': dim_bounds[d][0], 'y_max': dim_bounds[d][2]} for d, cnt in sorted(dims_summary.items(), key=lambda kv: (DIM_ORDER.get(kv[0], 50), kv[0]))},
+            'dims': {
+                d: {
+                    'name': dim_uk_name(d),
+                    'ores': cnt,
+                    'y_min': dim_bounds[d][0],
+                    'y_max': dim_bounds[d][2],
+                    'profile': build_dim_profile(d),
+                }
+                for d, cnt in sorted(dims_summary.items(), key=lambda kv: (DIM_ORDER.get(kv[0], 50), kv[0]))
+            },
             'mining_layers': [{'block': l['block'], 'name': HOST_LABELS.get(l['block'], l['block'].split(':')[-1]), 'y_min': l['y_min'], 'y_max': l['y_max']} for l in mining_layers_meta],
             'overworld_clones_note': 'Виміри Світ снів і Світ кошмарів (Witchery) наслідують біоми й генерацію Верхнього світу.',
             'special_labels': SPECIAL_LABELS,
