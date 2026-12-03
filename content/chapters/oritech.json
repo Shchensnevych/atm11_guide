@@ -10,5 +10,172 @@
   "item:oritech:nuclear_reactor_controller",
   "item:oritech:particle_accelerator"
  ],
- "_src": "реєстр oritech, опис мода в довіднику"
+ "_src": "реєстр oritech, опис мода в довіднику, конфіги й KubeJS ATM11",
+ "steps": [
+  {
+   "t": "Старт із нікелевого злитка: скрафтіть Магнітну котушку й Мотор, потім Подрібнювач і Ливарню для фірмових сплавів (Адамантовий, Біосталевий, Енергітовий, Міцнітієвий злиток).",
+   "ref": [
+    "recipe:oritech:magnetic_coil",
+    "recipe:oritech:motor",
+    "recipe:oritech:crafting/pulverizer",
+    "recipe:oritech:crafting/foundry",
+    "recipe:oritech:foundry/alloy/adamant",
+    "recipe:oritech:foundry/alloy/biosteel",
+    "recipe:oritech:foundry/alloy/energite",
+    "recipe:oritech:foundry/alloy/duratium"
+   ]
+  },
+  {
+   "t": "Середній етап: збирайте машини на машинних ядрах, запустіть Збирач для Процесора й Флаксового вентиля, Центрифугу (Ендерова сполука зі скульку або пилу перлин Енду) та Ендеровий лазер.",
+   "ref": [
+    "recipe:oritech:assembler/processingunit",
+    "recipe:oritech:assembler/fluxgate",
+    "recipe:oritech:centrifuge/endericsculk",
+    "recipe:oritech:compat/common/centrifuge/enderic_compound",
+    "item:oritech:enderic_laser"
+   ]
+  },
+  {
+   "t": "Пізній етап в Атомній кузні (вхід із кабелів 0 FE/т — живиться від Ендерового лазера): Кремнієва пластина → Удосконалений обчислювальний движок → Суперчип ШІ → Компенсатор Гейзенберга → Прометеум або Мангеттенський модуль і Ядерний реактор.",
+   "ref": [
+    "config:config/oritech-common.toml#machineSettings.processingMachines.atomicForgeData.maxEnergyInsertion=0",
+    "recipe:oritech:atomicforge/wafer",
+    "recipe:oritech:atomicforge/advcomputer",
+    "recipe:oritech:atomicforge/aicomputer",
+    "recipe:oritech:atomicforge/compensator",
+    "recipe:oritech:atomicforge/prometheum",
+    "recipe:oritech:manhattan_module",
+    "recipe:oritech:nuclear_reactor_controller"
+   ]
+  }
+ ],
+ "atm": [
+  {
+   "t": "Машинні ядра (рівні 1–7) будують з 8 однакових елементів оболонки навколо 1 серцевини. У ATM11 Покращене машинне ядро (3) перероблено KubeJS: замість редстоуну потрібні 8 Вуглецевих волокон навколо 1 Блока флюкситу, а для Машинного розширювача доповнювачів додано другий рецепт із 8 блоків Посиленого вуглецем покриття навколо Покращеного машинного ядра (поруч із рідним рецептом через Міцнітієвий злиток). Далі: Удосконалене (4) — 8 обшивок (#oritech:plating) + Ендерова сполука, Елітне (5) — 8 Адамантових злитків + Удосконалений обчислювальний движок, Екстремальне (6) — 8 Міцнітієвих злитків + Сумнівний контейнер, Досконале (7) — 8 Прометеуму + Надпровідник.",
+   "ref": [
+    "!recipe:oritech:crafting/core3",
+    "kjs:server_scripts/mods/oritech/recipes.js#L10",
+    "file:kubejs/server_scripts/mods/oritech/recipes.js~\"oritech:fluxite_block\"",
+    "recipe:oritech:machine_extender",
+    "kjs:server_scripts/mods/oritech/recipes.js#L16",
+    "file:kubejs/server_scripts/mods/oritech/recipes.js~\"oritech:carbon_plating\"",
+    "recipe:oritech:crafting/core1",
+    "recipe:oritech:crafting/core2",
+    "recipe:oritech:crafting/core4",
+    "recipe:oritech:crafting/core5",
+    "recipe:oritech:crafting/core6",
+    "recipe:oritech:crafting/core7",
+    "config:config/oritech-common.toml#machineSettings.machineCoreLevels.core1Level=1",
+    "config:config/oritech-common.toml#machineSettings.machineCoreLevels.core7Level=7"
+   ]
+  },
+  {
+   "t": "Сплави й нафтопереробка в ATM11: прості верстачні рецепти Сталевого та Електрумового злитків Oritech вимкнено KubeJS — виплавляйте їх у Ливарні чи сплавниках збірки. У Нафтопереробній станції 1 000 мВ сирої нафти (#c:crude_oil) дають 500 мВ Важкої нафти + 250 мВ Лігроїну + 250 мВ Сірчаної кислоти, а з Глиняними каталітичними намистинами — 500 мВ Дизелю + 500 мВ Лігроїну + 500 мВ Сірчаної кислоти.",
+   "ref": [
+    "!recipe:oritech:steel_ingot",
+    "!recipe:oritech:electrum_ingot",
+    "kjs:server_scripts/mods/oritech/recipes.js#L24",
+    "kjs:server_scripts/mods/oritech/recipes.js#L48",
+    "file:kubejs/server_scripts/mods/oritech/recipes.js~\"oritech:clay_catalyst_beads\"",
+    "file:kubejs/server_scripts/mods/oritech/recipes.js~\"oritech:still_diesel\"",
+    "file:kubejs/server_scripts/mods/oritech/recipes.js~\"oritech:still_sulfuric_acid\"",
+    "file:kubejs/server_scripts/mods/oritech/recipes.js~amount: 500",
+    "file:kubejs/server_scripts/mods/oritech/recipes.js~amount: 250",
+    "file:kubejs/server_scripts/mods/oritech/recipes.js~amount: 1000"
+   ]
+  },
+  {
+   "t": "Логістика, сховища й генератори за конфігом ATM11: Труба для енергії передає 25 000 FE/т (більше, ніж зазначено в підписі квесту), Надпровідник — 4 194 304 FE/т; Труба для рідин бере 0.5 відра раз на 3 тики (Портативний резервуар вміщує 256 відер), предметна труба — 8 предметів раз на 5 тиків. Портативне сховище енергії тримає 1 000 000 FE, Велике — 20 000 000 FE; Базовий генератор дає 64 FE/т, Лавовий і Біогенератор — по 128 FE/т, Паливний генератор — 512 FE/т.",
+   "ref": [
+    "config:config/oritech-common.toml#logistics.energyPipeTransferRate=25000",
+    "config:config/oritech-common.toml#logistics.superConductorTransferRate=4194304",
+    "config:config/oritech-common.toml#logistics.fluidPipeExtractAmountBuckets=0.5",
+    "config:config/oritech-common.toml#logistics.fluidPipeExtractIntervalDuration=3",
+    "config:config/oritech-common.toml#storageBlocks.portableTankCapacityBuckets=256",
+    "config:config/oritech-common.toml#logistics.itemPipeTransferAmount=8",
+    "config:config/oritech-common.toml#logistics.itemPipeIntervalDuration=5",
+    "config:config/oritech-common.toml#storageBlocks.smallEnergyStorage.energyCapacity=1000000",
+    "config:config/oritech-common.toml#storageBlocks.largeEnergyStorage.energyCapacity=20000000",
+    "config:config/oritech-common.toml#machineSettings.generators.basicGeneratorData.energyPerTick=64",
+    "config:config/oritech-common.toml#machineSettings.generators.lavaGeneratorData.energyPerTick=128",
+    "config:config/oritech-common.toml#machineSettings.generators.bioGeneratorData.energyPerTick=128",
+    "config:config/oritech-common.toml#machineSettings.generators.fuelGeneratorData.energyPerTick=512"
+   ]
+  },
+  {
+   "t": "Доповнювачі машин складаються адитивно: Доповнювач швидкості додає +50 % до швидкості (параметр 0.5, тобто один доповнювач прискорює машину до 150 %), але піднімає витрату енергії (множник 1.2); Доповнювач ефективності знижує витрату енергії (множник 0.8); Доповнювач допоміжної обробної камери додає паралельний слот обробки з множником витрати енергії 1.5.",
+   "ref": [
+    "config:config/oritech-common.toml#machineSettings.additiveAddons=true",
+    "config:config/oritech-startup.toml#speedAddonSpeed=0.5",
+    "jarfile:oritech!assets/oracle_index/books/oritech/content/machines/addons/machine_speed_addon.mdx~150%",
+    "config:config/oritech-startup.toml#speedAddonEfficiency=1.2",
+    "config:config/oritech-startup.toml#efficiencyAddonEfficiency=0.8",
+    "config:config/oritech-startup.toml#chamberAddonEfficiency=1.5"
+   ]
+  }
+ ],
+ "notes": {
+  "2A69272FD3C57924": {
+   "text": "У ATM11 рецепт змінено KubeJS: замість редстоуну в центрі потрібні 8 Вуглецевих волокон навколо 1 Блока флюкситу (цей самий блок використовується й у KubeJS-рецепті Машинного розширювача доповнювачів).",
+   "ref": [
+    "!recipe:oritech:crafting/core3",
+    "kjs:server_scripts/mods/oritech/recipes.js#L10",
+    "kjs:server_scripts/mods/oritech/recipes.js#L16",
+    "file:kubejs/server_scripts/mods/oritech/recipes.js~\"oritech:fluxite_block\""
+   ]
+  },
+  "53D5A6F210DF199C": {
+   "text": "Підпис квесту застарів: у конфігу ATM11 Труба для енергії передає 25 000 FE/т, а для пізніх навантажень є Надпровідник на 4 194 304 FE/т.",
+   "ref": [
+    "config:config/oritech-common.toml#logistics.energyPipeTransferRate=25000",
+    "config:config/oritech-common.toml#logistics.superConductorTransferRate=4194304"
+   ]
+  },
+  "55DCCC4035B8BB2A": {
+   "text": "Крім Ливарні (незеритовий + платиновий злиток), Міцнітієвий злиток можна виготовити без незериту в Атомній кузні — з 1 платинового злитка й 2 Армованих вуглецевих листів.",
+   "ref": [
+    "recipe:oritech:foundry/alloy/duratium",
+    "recipe:oritech:atomicforge/duratium",
+    "jarfile:oritech!data/oritech/recipe/atomicforge/duratium.json~oritech:reinforced_carbon_sheet"
+   ]
+  },
+  "290C1416EA2B5DF2": {
+   "text": "Атомна кузня не приймає енергію з кабелів (maxEnergyInsertion = 0): спрямуйте на неї Ендеровий лазер (дальність 128 блоків). Для Кремнієвої пластини потрібні 1 Вуглецеві волокна й 2 кремнію, або альтернативно — рідинна центрифуга.",
+   "ref": [
+    "config:config/oritech-common.toml#machineSettings.processingMachines.atomicForgeData.maxEnergyInsertion=0",
+    "config:config/oritech-common.toml#machineSettings.endericLaserConfig.range=128",
+    "recipe:oritech:atomicforge/wafer",
+    "recipe:oritech:centrifuge/fluid/siliconwafers"
+   ]
+  },
+  "3EB34CC8A3B0DB3C": {
+   "text": "У Збирачі є три рецепти з 2 Плутонієвого пилу й Пластикового листа за той самий цикл: з нікелевим злитком — 2 Плутонієві таблетки, з Адамантовим злитком — 3, а з Міцнітієвим злитком — 4.",
+   "ref": [
+    "recipe:oritech:assembler/plutoniumpelletbasic",
+    "recipe:oritech:assembler/plutoniumpelletbetter",
+    "recipe:oritech:assembler/plutoniumpelletult",
+    "jarfile:oritech!data/oritech/recipe/assembler/plutoniumpelletbasic.json~\"count\": 2",
+    "jarfile:oritech!data/oritech/recipe/assembler/plutoniumpelletbetter.json~\"count\": 3",
+    "jarfile:oritech!data/oritech/recipe/assembler/plutoniumpelletult.json~\"count\": 4"
+   ]
+  },
+  "4B5EBB46A1E58D53": {
+   "text": "У конфігу ATM11 безпечний режим вимкнено (safeMode = false): при перевищенні нагріву 2 000 реактор витримує 600 нестабільних тиків, після чого вибухає. Буфер реактора — 50 000 000 FE, макс. вихід на один енергопорт — 25 000 FE/т.",
+   "ref": [
+    "config:config/oritech-common.toml#reactor.safeMode=false",
+    "config:config/oritech-common.toml#reactor.maxHeat=2000",
+    "config:config/oritech-common.toml#reactor.maxUnstableTicks=600",
+    "config:config/oritech-common.toml#reactor.reactorMaxEnergyStored=50000000",
+    "config:config/oritech-common.toml#reactor.reactorMaxEnergyOutput=25000",
+    "file:config/oritech-common.toml~per energy port"
+   ]
+  },
+  "1D9A00C81C2A97F0": {
+   "text": "Крафт на верстаку: 4 Компенсатори Гейзенберга, 4 Плутонієві таблетки й 1 динаміт; у конфігу реактора boringManhattanModules = false (ефект модуля активний).",
+   "ref": [
+    "recipe:oritech:manhattan_module",
+    "config:config/oritech-common.toml#reactor.boringManhattanModules=false"
+   ]
+  }
+ }
 }

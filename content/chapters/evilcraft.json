@@ -9,5 +9,50 @@
   "item:evilcraft:spirit_furnace",
   "item:evilcraft:origins_of_darkness"
  ],
- "_src": "реєстр evilcraft, опис мода в довіднику"
+ "_src": "реєстр evilcraft, опис мода в довіднику, рецепти й конфіг EvilCraft",
+ "atm": [
+  {
+   "t": "Обітниці для Кривавого насичувача роблять у два кроки: спершу в насичувачі просочують кров'ю блок металу в приймач обітниць — Залізний приймач обітниць (10 000 мВ, ранг 0), Золотий приймач обітниць (40 000 мВ, ранг 1), Діамантовий приймач обітниць (160 000 мВ, ранг 2). Далі на верстаку з Мискою обіцянок крафтять Обітницю стійкості I (із павучим оком, підходить Миска 0–3, відкриває ранг 1), Обітницю швидкості (з блоком редстоуну), Обітницю продуктивності (з блоком лазуриту) та Обітницю стійкості II (з перлиною Енду — потрібна Миска 1–3) і III (з оком Енду — Миска 2–3).",
+   "ref": [
+    "recipe:evilcraft:blood_infuser/core/promise_acceptor_iron",
+    "recipe:evilcraft:blood_infuser/core/promise_acceptor_gold",
+    "recipe:evilcraft:blood_infuser/core/promise_acceptor_diamond",
+    "jarfile:evilcraft!data/evilcraft/recipe/blood_infuser/core/promise_acceptor_iron.json~10000",
+    "jarfile:evilcraft!data/evilcraft/recipe/blood_infuser/core/promise_acceptor_gold.json~40000",
+    "jarfile:evilcraft!data/evilcraft/recipe/blood_infuser/core/promise_acceptor_diamond.json~160000",
+    "recipe:evilcraft:crafting/promise_tier_1",
+    "recipe:evilcraft:crafting/promise_speed_0",
+    "recipe:evilcraft:crafting/promise_efficiency_0",
+    "recipe:evilcraft:crafting/promise_tier_2",
+    "recipe:evilcraft:crafting/promise_tier_3"
+   ]
+  }
+ ],
+ "notes": {
+  "1F8BC2A4CF055038": {
+   "text": "Багаторазова заміна перлини Енду: у конфігу ATM11 штраф сповільнення після телепортації вимкнено (slownessDuration = 0).",
+   "ref": [
+    "recipe:evilcraft:crafting/blood_pearl_of_teleportation",
+    "config:config/evilcraft-common.toml#item.blood_pearl_of_teleportation.slownessDuration=0"
+   ]
+  },
+  "0EAF01037BB20BCB": {
+   "text": "Вміщує 10 000 мВ крові й витрачає 2 000 мВ за виклик союзного зомбі (5 викликів на повний заряд).",
+   "ref": [
+    "recipe:evilcraft:crafting/necromancer_staff",
+    "config:config/evilcraft-common.toml#item.necromancer_staff.capacity=10000",
+    "config:config/evilcraft-common.toml#item.necromancer_staff.usage=2000"
+   ]
+  },
+  "199E7C89584C3DB1": {
+   "text": "Знімає негативні ефекти за кров: резервуар 5 000 мВ, витрата 100 мВ за скорочення тривалості ефекту на 30 с і 500 мВ за гасіння вогню.",
+   "ref": [
+    "recipe:evilcraft:crafting/invigorating_pendant",
+    "config:config/evilcraft-common.toml#item.invig_pendant.capacity=5000",
+    "config:config/evilcraft-common.toml#item.invig_pendant.usage=100",
+    "config:config/evilcraft-common.toml#item.invig_pendant.reduceDuration=30",
+    "config:config/evilcraft-common.toml#item.invig_pendant.fireUsage=500"
+   ]
+  }
+ }
 }

@@ -16,5 +16,23 @@
   "item:aquaculture:fishing_line",
   "item:aquaculture:bobber"
  ],
- "_src": "квести глави, jar farmingforblockheads (defaults.json — оплата смарагдами), конфіг Cooking for Blockheads, реєстр aquaculture"
+ "_src": "квести глави, jar farmingforblockheads (defaults.json — оплата смарагдами), конфіг Cooking for Blockheads, реєстр і конфіг aquaculture",
+ "atm": [
+  {
+   "t": "Вудки Aquaculture (Залізна → Золота → Діамантова → Нептунієва вудка) крафтяться на верстаку з 2 злитків (або діамантів), 1 дерев'яної палиці й 2 ниток. Нептуній не копається в шахті — на риболовлі випадає нептунієва підтаблиця (вага 1 проти 85 для риби й 10 для сміття: скриня «Подарунок Нептуна», скарби або самородок), а зі скрині — 1–4 Нептунієві злитки або готові інструменти, зброя й броня (їх можна переплавити назад у Нептунієвий злиток у доменній печі).",
+   "ref": [
+    "recipe:aquaculture:iron_fishing_rod",
+    "recipe:aquaculture:golden_fishing_rod",
+    "recipe:aquaculture:diamond_fishing_rod",
+    "recipe:aquaculture:neptunium_fishing_rod",
+    "recipe:aquaculture:neptunium_ingot_from_blasting",
+    "jarfile:Aquaculture!data/aquaculture/loot_table/gameplay/fishing/neptunium.json~aquaculture:neptunium_nugget",
+    "jarfile:Aquaculture!data/aquaculture/loot_table/box/neptunes_bounty.json~aquaculture:neptunium_ingot",
+    "jarfile:Aquaculture!data/aquaculture/loot_table/box/neptunes_bounty.json~aquaculture:neptunium_helmet",
+    "jarfile:Aquaculture!data/aquaculture/loot_table/box/neptunes_bounty.json~\"max\": 4",
+    "file:config/aquaculture-common.toml~Add Neptune's Bounty as loot?\" = true",
+    "file:config/aquaculture-common.toml~Fish loot table weight: 85, Junk loot table weight: 10\" = 1"
+   ]
+  }
+ ]
 }
