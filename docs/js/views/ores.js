@@ -1,414 +1,50 @@
 // @ts-check
-// Атлас руд і вимірів (#/ores[?dim=<id>][&ore=<id>][&tab=special|disabled][&item=<id>], K44).
-// Єдине джерело даних — docs/data/ores.json (tools/extract_ores.py).
-// Варіант 1 + А:
-//   - на десктопі верхня смуга 8 вимірів і шапка виміру закріплені, скролиться лише перелік руд;
-//   - у режимі конкретного виміру — 100% ширини без дублювання списку зліва, фільтри в шапці,
-//     клік по руді плавно розгортає горизонтальний графік густини прямо під рядком без втрати скролу;
-//   - 0 обрізань назв «...»; повне збереження позиції прокрутки й розгорнутої руди між переходами.
+// Атлас руд і вимірів (#/ores[?dim=<id>][&ore=<id>][&y=<N>][&pin=a,b][&tab=special|disabled][&item=<id>], K44 → G10).
+// Єдине джерело даних — docs/data/ores.json (tools/extract_ores.py) + 16×16 текстури порід docs/img/strata/ (extract_icons.py --strata).
+// Варіант 1 (G10):
+//   - на десктопі 2 колонки на 100% висоти екрана без горизонтального скролу;
+//   - зліва закріплена вертикальна «шахта Terraria» (небо зверху → бедрок знизу) із реальними текстурами порід,
+//     шахтарським сканером глибини Y (hover + клік-фільтр за спаданням густини), зумом і порівнянням 2–3 закріплених руд;
+//   - жива світна лінія-виноска linkLine між піком ★ Y на шахті й карткою руди праворуч;
+//   - справа чистий скрол-список руд із вертикальними мініатюрами глибини, повними назвами без «…» та інлайн «Пам'яткою шахтаря».
 import { h, mount, debounce } from '../core/dom.js';
 import { ensureNames, itemIconUrl, itemNameUk } from '../core/store.js';
 import { getViewState, setViewState } from '../core/view-state.js';
-import { featIcon, clsIcon } from '../components/feat.js';
 import {
   buildOreChartCard,
-  buildDimensionChartCard,
-  buildHorizontalStage,
+  buildVerticalStage,
   buildMiniStrataSvg,
+  computeDensityCurve,
+  densityAt,
+  summarizeSpawns,
   renderSpawnSummaryBlock,
   canZoom,
+  registerStrataMeta,
 } from '../components/ore-chart.js';
+import {
+  CMP_COLORS,
+  pinIconSvg,
+  buildMiniVerticalSvg,
+  renderDimensionShaft,
+  drawOreLinkLine,
+} from '../components/ore-shaft.js';
+import {
+  KIND_META,
+  kindIconSvg,
+  pickOreIcon,
+  oreIconEl,
+  createModMiniIcon,
+  createIconDropdown,
+  closeActiveDropdown,
+} from '../components/ores-controls.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const MAP_BAR_W = 760;
 
-const KIND_META = /** @type {Record<string, { label: string, plural: string }>} */ ({
-  ore: { label: 'Підземна руда', plural: 'Підземні руди' },
-  node: { label: 'Ресурсний вузол', plural: 'Ресурсні вузли' },
-  geode: { label: 'Жеода', plural: 'Жеоди' },
-  crystal: { label: 'Кристал', plural: 'Кристали' },
-});
-
-const VARIANT_HINTS = ['deepslate', 'nether', 'end_', 'other_', 'undershale', 'dreadrock', 'blackstone', 'slate_', '_natural'];
-
-/** Активне відкрите меню кастомного дропдауна (портал у body) — гарантує закриття при переходах.
- * @type {(() => void) | null} */
-let closeActiveDd = null;
-
-/** Векторні значки для типів руд, опції «Усі» та сортування (тільки currentColor, без жорстких кольорів).
- * @param {string} kind */
-function kindIconSvg(kind) {
-  const mk = (/** @type {any[]} */ ...kids) => svgEl('svg', { class: `ores-dd-svg is-${kind || 'all'}`, viewBox: '0 0 16 16', 'aria-hidden': 'true' }, ...kids);
-  if (kind === 'ore') {
-    // 3D-куб руди з вкрапленнями
-    return mk(
-      svgEl('polygon', { points: '8,1.5 14,4.8 14,11.2 8,14.5 2,11.2 2,4.8' }),
-      svgEl('polyline', { points: '2,4.8 8,8 14,4.8' }),
-      svgEl('line', { x1: 8, y1: 8, x2: 8, y2: 14.5 }),
-      svgEl('circle', { cx: 5.1, cy: 9.5, r: 0.9, fill: 'currentColor', stroke: 'none' }),
-      svgEl('circle', { cx: 10.9, cy: 9.2, r: 0.9, fill: 'currentColor', stroke: 'none' }),
-      svgEl('circle', { cx: 8, cy: 4.9, r: 0.85, fill: 'currentColor', stroke: 'none' }),
-    );
-  }
-  if (kind === 'geode') {
-    // Шестигранна жеода з кристалічним ядром
-    return mk(
-      svgEl('polygon', { points: '8,1.5 13.5,4.7 13.5,11.3 8,14.5 2.5,11.3 2.5,4.7' }),
-      svgEl('polygon', { points: '8,4.3 11,6.1 11,9.9 8,11.7 5,9.9 5,6.1' }),
-      svgEl('circle', { cx: 8, cy: 8, r: 1.1, fill: 'currentColor', stroke: 'none' }),
-    );
-  }
-  if (kind === 'node') {
-    // Ресурсний вузол (ядро з променями буріння)
-    return mk(
-      svgEl('circle', { cx: 8, cy: 8, r: 4.8 }),
-      svgEl('circle', { cx: 8, cy: 8, r: 1.7, fill: 'currentColor', stroke: 'none' }),
-      svgEl('line', { x1: 8, y1: 1.2, x2: 8, y2: 3.2 }),
-      svgEl('line', { x1: 8, y1: 12.8, x2: 8, y2: 14.8 }),
-      svgEl('line', { x1: 1.2, y1: 8, x2: 3.2, y2: 8 }),
-      svgEl('line', { x1: 12.8, y1: 8, x2: 14.8, y2: 8 }),
-    );
-  }
-  if (kind === 'crystal') {
-    // Гранчастий кристал
-    return mk(
-      svgEl('polygon', { points: '8,1.3 12.4,6.4 8,14.7 3.6,6.4' }),
-      svgEl('polyline', { points: '3.6,6.4 8,8.2 12.4,6.4' }),
-      svgEl('line', { x1: 8, y1: 1.3, x2: 8, y2: 14.7 }),
-    );
-  }
-  if (kind === 'mods_all') {
-    // Сітка всіх модів
-    return mk(
-      svgEl('rect', { x: 2, y: 2, width: 5, height: 5, rx: 1.2 }),
-      svgEl('rect', { x: 9, y: 2, width: 5, height: 5, rx: 1.2 }),
-      svgEl('rect', { x: 2, y: 9, width: 5, height: 5, rx: 1.2 }),
-      svgEl('rect', { x: 9, y: 9, width: 5, height: 5, rx: 1.2 }),
-    );
-  }
-  if (kind === 'sort_depth') {
-    // Сортування за глибиною Y
-    return mk(
-      svgEl('line', { x1: 5, y1: 2.5, x2: 5, y2: 13.5 }),
-      svgEl('polyline', { points: '2.5,11 5,13.5 7.5,11' }),
-      svgEl('line', { x1: 9.5, y1: 4, x2: 14, y2: 4 }),
-      svgEl('line', { x1: 9.5, y1: 8, x2: 13, y2: 8 }),
-      svgEl('line', { x1: 9.5, y1: 12, x2: 11.8, y2: 12 }),
-    );
-  }
-  if (kind === 'sort_name') {
-    // Сортування за назвою А–Я
-    return mk(
-      svgEl('line', { x1: 2.5, y1: 4, x2: 13.5, y2: 4 }),
-      svgEl('line', { x1: 2.5, y1: 8, x2: 10.5, y2: 8 }),
-      svgEl('line', { x1: 2.5, y1: 12, x2: 7.5, y2: 12 }),
-    );
-  }
-  if (kind === 'pack') {
-    // Зірочка / налаштування збірки ATM11
-    return mk(
-      svgEl('polygon', { points: '8,1.6 9.9,5.6 14.3,6.2 11.1,9.3 11.9,13.7 8,11.6 4.1,13.7 4.9,9.3 1.7,6.2 6.1,5.6' }),
-    );
-  }
-  // Усі типи (шари)
-  return mk(
-    svgEl('polygon', { points: '8,2 14,5.5 8,9 2,5.5' }),
-    svgEl('polyline', { points: '2,8.5 8,12 14,8.5' }),
-    svgEl('polyline', { points: '2,11.3 8,14.5 14,11.3' }),
-  );
-}
-
-/** @type {Map<string, { src: string, item: boolean }>} */
-const modIconResolved = new Map();
-
-/** Повертає компактну піктограму мода (18×18) із розумною перевіркою широких банерів (як у modLogo).
- * Універсально працює для всіх 22+ модів (квадратний логотип, 3D-предмет, grass_block для minecraft або fallback).
- * @param {Store} s @param {string} modId @param {string[] | undefined} [fallbackBlocks] */
-function createModMiniIcon(s, modId, fallbackBlocks) {
-  const wrap = h('span.ores-dd-ico');
-  if (!modId) {
-    wrap.append(kindIconSvg('mods_all'));
-    return wrap;
-  }
-  const cached = modIconResolved.get(modId);
-  if (cached) {
-    wrap.append(h(`img.ores-mod-ic${cached.item ? '.is-item' : ''}`, { src: cached.src, alt: '', width: 18, height: 18, loading: 'lazy' }));
-    return wrap;
-  }
-
-  const m = s.modById.get(modId);
-  const itemSrc = (m?.icons || []).map((x) => s.items?.[x]?.img).find(Boolean)
-    || itemIconUrl(s, `${modId}:grass_block`)
-    || (fallbackBlocks ? pickOreIcon(s, fallbackBlocks) : null)
-    || '';
-  const logoSrc = m?.logo || '';
-  const clsId = m?.cls?.[0] || '';
-  const color = clsId ? (s.classById?.get(clsId)?.color || 'var(--muted)') : 'var(--accent)';
-
-  const putFallback = () => {
-    mount(wrap, clsId ? (clsIcon(clsId, color) || kindIconSvg('pack')) : kindIconSvg('pack'));
-  };
-
-  const src = logoSrc || itemSrc;
-  if (!src) {
-    putFallback();
-    return wrap;
-  }
-
-  let swapped = !logoSrc;
-  const img = /** @type {HTMLImageElement} */ (h(`img.ores-mod-ic${swapped ? '.is-item' : ''}`, { src, alt: '', width: 18, height: 18, loading: 'lazy' }));
-  const swapToItem = () => {
-    if (swapped || !itemSrc) return false;
-    swapped = true;
-    img.classList.add('is-item');
-    img.src = itemSrc;
-    modIconResolved.set(modId, { src: itemSrc, item: true });
-    return true;
-  };
-  const checkBanner = () => {
-    if (!swapped && img.naturalHeight > 0) {
-      const ratio = img.naturalWidth / img.naturalHeight;
-      if (ratio >= 1.6 && itemSrc) { swapToItem(); return; }
-      if (ratio >= 2.2 && !itemSrc) { putFallback(); return; }
-      modIconResolved.set(modId, { src: logoSrc, item: false });
-    } else if (swapped && img.naturalWidth > 0) {
-      modIconResolved.set(modId, { src: itemSrc, item: true });
-    }
-  };
-  img.addEventListener('load', checkBanner);
-  img.addEventListener('error', () => { if (!swapToItem()) putFallback(); });
-  if (img.complete && img.naturalWidth > 0) checkBanner();
-  wrap.append(img);
-  return wrap;
-}
-
-/** Доступний кастомний випадаючий список із піктограмами (портал у document.body, без обрізання overflow).
- * @typedef {{ value: string, label: string, count?: number | string | null, icon?: () => HTMLElement | SVGElement }} DdOption
- * @param {{ ariaLabel: string, className?: string, onChange: (val: string) => void }} cfg */
-function createIconDropdown(cfg) {
-  /** @type {DdOption[]} */
-  let options = [];
-  let curValue = '';
-  let isOpen = false;
-  let activeIdx = 0;
-  /** @type {HTMLElement | null} */
-  let menuEl = null;
-  /** @type {(() => void) | null} */
-  let detachGlobal = null;
-
-  const icoSlot = h('span.ores-dd-ico-slot');
-  const lblSlot = h('span.ores-dd-label');
-  const cntSlot = h('span.ores-dd-cnt');
-  const chev = h('span.ores-dd-chev', { 'aria-hidden': 'true' }, '▾');
-
-  const btn = /** @type {HTMLButtonElement} */ (h(`button.ores-dd-btn${cfg.className ? `.${cfg.className.split(/\s+/).join('.')}` : ''}`, {
-    type: 'button',
-    'aria-haspopup': 'listbox',
-    'aria-expanded': 'false',
-    'aria-label': cfg.ariaLabel,
-  }, icoSlot, lblSlot, cntSlot, chev));
-
-  const renderTrigger = () => {
-    const cur = options.find((o) => o.value === curValue) || options[0];
-    mount(icoSlot, cur?.icon ? cur.icon() : null);
-    lblSlot.textContent = cur ? cur.label : '';
-    const hasCnt = cur && cur.count != null && cur.count !== '';
-    cntSlot.textContent = hasCnt ? `(${cur.count})` : '';
-    cntSlot.hidden = !hasCnt;
-    btn.classList.toggle('is-filtered', Boolean(curValue));
-    btn.title = cur ? `${cur.label}${hasCnt ? ` (${cur.count})` : ''}` : cfg.ariaLabel;
-  };
-
-  const close = (restoreFocus = false) => {
-    if (!isOpen) return;
-    isOpen = false;
-    btn.setAttribute('aria-expanded', 'false');
-    btn.classList.remove('is-open');
-    if (menuEl) { menuEl.remove(); menuEl = null; }
-    if (detachGlobal) { detachGlobal(); detachGlobal = null; }
-    if (closeActiveDd === closeNoFocus) closeActiveDd = null;
-    if (restoreFocus && btn.isConnected) btn.focus();
-  };
-  const closeNoFocus = () => close(false);
-
-  const selectValue = (/** @type {string} */ val) => {
-    const changed = val !== curValue;
-    curValue = val;
-    renderTrigger();
-    close(true);
-    if (changed) cfg.onChange(val);
-  };
-
-  const positionMenu = () => {
-    if (!menuEl || !btn.isConnected) { close(false); return; }
-    const r = btn.getBoundingClientRect();
-    const spaceBelow = window.innerHeight - r.bottom - 10;
-    const spaceAbove = r.top - 10;
-    const openUp = spaceBelow < 190 && spaceAbove > spaceBelow;
-    const maxH = Math.max(150, Math.min(340, openUp ? spaceAbove : spaceBelow));
-    const minW = Math.max(Math.round(r.width), 216);
-    const maxW = Math.min(340, window.innerWidth - 16);
-    menuEl.style.minWidth = `${minW}px`;
-    menuEl.style.maxWidth = `${maxW}px`;
-    menuEl.style.maxHeight = `${Math.round(maxH)}px`;
-    if (openUp) {
-      menuEl.style.bottom = `${Math.round(window.innerHeight - r.top + 4)}px`;
-      menuEl.style.top = 'auto';
-    } else {
-      menuEl.style.top = `${Math.round(r.bottom + 4)}px`;
-      menuEl.style.bottom = 'auto';
-    }
-    const mr = menuEl.getBoundingClientRect();
-    const w = Math.max(minW, Math.round(mr.width));
-    const left = Math.max(8, Math.min(Math.round(r.left), window.innerWidth - w - 8));
-    menuEl.style.left = `${left}px`;
-  };
-
-  const highlightIdx = (/** @type {number} */ idx) => {
-    if (!menuEl || !options.length) return;
-    activeIdx = Math.max(0, Math.min(options.length - 1, idx));
-    const items = menuEl.querySelectorAll('.ores-dd-opt');
-    items.forEach((el, i) => el.classList.toggle('is-active', i === activeIdx));
-    const cur = /** @type {HTMLElement | undefined} */ (items[activeIdx]);
-    cur?.scrollIntoView({ block: 'nearest' });
-  };
-
-  const open = () => {
-    if (isOpen || !options.length) return;
-    closeActiveDd?.();
-    isOpen = true;
-    closeActiveDd = closeNoFocus;
-    btn.setAttribute('aria-expanded', 'true');
-    btn.classList.add('is-open');
-    activeIdx = Math.max(0, options.findIndex((o) => o.value === curValue));
-
-    menuEl = h('div.ores-dd-menu', { role: 'listbox', 'aria-label': cfg.ariaLabel },
-      options.map((opt, idx) => {
-        const sel = opt.value === curValue;
-        const hasCnt = opt.count != null && opt.count !== '';
-        return h(`button.ores-dd-opt${sel ? '.is-selected' : ''}${idx === activeIdx ? '.is-active' : ''}`, {
-          type: 'button',
-          role: 'option',
-          'aria-selected': sel ? 'true' : 'false',
-          onmouseenter: () => highlightIdx(idx),
-          onclick: (/** @type {MouseEvent} */ e) => { e.stopPropagation(); selectValue(opt.value); },
-        },
-        opt.icon ? opt.icon() : null,
-        h('span.ores-dd-opt-lbl', null, opt.label),
-        hasCnt ? h('span.ores-dd-opt-cnt', null, String(opt.count)) : null,
-        sel ? h('span.ores-dd-opt-chk', { 'aria-hidden': 'true' }, '✓') : null);
-      }));
-
-    document.body.append(menuEl);
-    positionMenu();
-    highlightIdx(activeIdx);
-
-    const onDown = (/** @type {MouseEvent} */ e) => {
-      const t = /** @type {Node} */ (e.target);
-      if (btn.contains(t) || menuEl?.contains(t)) return;
-      close(false);
-    };
-    const onKey = (/** @type {KeyboardEvent} */ e) => {
-      if (e.key === 'Escape') { e.preventDefault(); close(true); }
-      else if (e.key === 'ArrowDown') { e.preventDefault(); highlightIdx(activeIdx + 1); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); highlightIdx(activeIdx - 1); }
-      else if (e.key === 'Home') { e.preventDefault(); highlightIdx(0); }
-      else if (e.key === 'End') { e.preventDefault(); highlightIdx(options.length - 1); }
-      else if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        const opt = options[activeIdx];
-        if (opt) selectValue(opt.value);
-      } else if (e.key === 'Tab') {
-        close(false);
-      }
-    };
-    const onScroll = (/** @type {Event} */ e) => {
-      if (menuEl && e.target instanceof Node && menuEl.contains(e.target)) return;
-      close(false);
-    };
-    const onResize = () => close(false);
-
-    document.addEventListener('pointerdown', onDown, true);
-    document.addEventListener('keydown', onKey, true);
-    window.addEventListener('scroll', onScroll, true);
-    window.addEventListener('resize', onResize);
-    window.addEventListener('hashchange', onResize);
-    detachGlobal = () => {
-      document.removeEventListener('pointerdown', onDown, true);
-      document.removeEventListener('keydown', onKey, true);
-      window.removeEventListener('scroll', onScroll, true);
-      window.removeEventListener('resize', onResize);
-      window.removeEventListener('hashchange', onResize);
-    };
-  };
-
-  btn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (isOpen) close(false);
-    else open();
-  });
-  btn.addEventListener('keydown', (e) => {
-    if (!isOpen && (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ')) {
-      e.preventDefault();
-      open();
-    }
-  });
-
-  return {
-    el: btn,
-    /** @param {DdOption[]} nextOptions @param {string} nextVal */
-    setOptions(nextOptions, nextVal) {
-      options = nextOptions;
-      curValue = nextVal;
-      renderTrigger();
-      if (isOpen) close(false);
-    },
-    close: closeNoFocus,
-  };
-}
-
-/** @param {string} tag @param {Record<string, any>} [attrs] @param {...any} children */
-function svgEl(tag, attrs = {}, ...children) {
-  const el = document.createElementNS(SVG_NS, tag);
-  for (const [k, v] of Object.entries(attrs || {})) {
-    if (v != null && v !== false) el.setAttribute(k, String(v));
-  }
-  for (const ch of children.flat()) {
-    if (ch == null || ch === false) continue;
-    el.append(typeof ch === 'string' ? document.createTextNode(ch) : ch);
-  }
-  return el;
-}
+/** Прибиральник активних слухачів/ResizeObserver попереднього рендера. @type {(() => void) | null} */
+let cleanupDimListeners = null;
 
 /** @returns {Record<string, string>} */
 const readParams = () => Object.fromEntries(new URLSearchParams(location.hash.split('?')[1] || ''));
-
-/** Вибирає URL 3D-іконки для блоків руди (узгоджено з common.pick_ore_block).
- * @param {Store} s @param {string[] | undefined} blocks */
-function pickOreIcon(s, blocks) {
-  const list = Array.isArray(blocks) ? blocks : [];
-  for (const b of list) {
-    const p = b.split(':')[1] || b;
-    if (!VARIANT_HINTS.some((v) => p.includes(v))) {
-      const u = itemIconUrl(s, b);
-      if (u) return u;
-    }
-  }
-  for (const b of list) {
-    const u = itemIconUrl(s, b);
-    if (u) return u;
-  }
-  return null;
-}
-
-/** @param {string | null} url @param {'sm' | 'md' | 'lg'} [size] */
-function oreIconEl(url, size = 'sm') {
-  if (url) {
-    const px = size === 'lg' ? 44 : size === 'md' ? 32 : 22;
-    return h(`span.ore-ic.${size}`, null, h('img', { src: url, alt: '', width: px, height: px, loading: 'lazy' }));
-  }
-  return h(`span.ore-ic.${size}.is-fallback`, null, featIcon('ores', 'Руда'));
-}
 
 /** Розпізнає числовий фільтр висоти Y («-58», «y -58», «Y: 16»). @param {string} raw @returns {number | null} */
 function parseYFilter(raw) {
@@ -437,15 +73,6 @@ function profileKindCls(kind) {
   return kind === 'cavern' ? '.is-cavern' : kind === 'islands' ? '.is-islands' : kind === 'flat' ? '.is-flat' : '';
 }
 
-/** @param {any} lm @param {any} prof */
-function lmCls(lm, prof) {
-  if (lm.kind === 'ceiling') return ' is-ceiling';
-  if (lm.kind === 'surface') return ' is-surface';
-  if (lm.kind === 'void') return ' is-void';
-  if (lm.kind === 'fluid') return prof?.fluid === 'lava' ? ' is-lava' : ' is-fluid';
-  return '';
-}
-
 /** @param {OreEntry} ore @param {number} yVal @param {string} dimId */
 function spawnsAtY(ore, yVal, dimId) {
   const spawns = dimId ? (ore.spawns || []).filter((sp) => sp.dim === dimId) : (ore.spawns || []);
@@ -462,7 +89,8 @@ function oreSearchBlob(ore, spLabels) {
 
 /** @param {number} n */
 function oreWord(n) {
-  const m10 = n % 10; const m100 = n % 100;
+  const m10 = n % 10;
+  const m100 = n % 100;
   if (m10 === 1 && m100 !== 11) return `${n} руда`;
   if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return `${n} руди`;
   return `${n} руд`;
@@ -470,13 +98,18 @@ function oreWord(n) {
 
 /** @param {HTMLElement} el @param {string[]} _p @param {Store} s */
 export function render(el, _p, s) {
-  closeActiveDd?.();
+  closeActiveDropdown();
+  cleanupDimListeners?.();
+  cleanupDimListeners = null;
+
   el.className = 'view wide ores-view';
   const oresData = s.oresData || { ores: [], disabled: [], special_sources: [], meta: {} };
   const ores = oresData.ores || [];
   const specials = oresData.special_sources || [];
   const disabled = oresData.disabled || [];
   const meta = oresData.meta || {};
+  registerStrataMeta(meta);
+
   const dimsMap = meta.dims || {};
   const dimEntries = Object.entries(dimsMap);
   const spLabels = meta.special_labels || {};
@@ -491,11 +124,14 @@ export function render(el, _p, s) {
   const searchCache = new Map(ores.map((o) => [o.id, oreSearchBlob(o, spLabels)]));
 
   const par = readParams();
-  const hasUrl = Boolean(par.dim || par.ore || par.tab || par.q || par.mod || par.kind || par.item);
+  const hasUrl = Boolean(par.dim || par.ore || par.tab || par.q || par.mod || par.kind || par.item || par.y || par.pin);
   const saved = getViewState('ores', {
     tab: 'ores', dim: '', ore: '', q: '', kind: '', mod: '', sort: 'depth',
     dimScroll: /** @type {Record<string, number>} */ ({}),
     dimExpanded: /** @type {Record<string, string>} */ ({}),
+    dimPinned: /** @type {Record<string, string[]>} */ ({}),
+    dimScanY: /** @type {Record<string, number | null>} */ ({}),
+    dimZoom: /** @type {Record<string, boolean>} */ ({}),
     allListScroll: 0,
     overviewScroll: 0,
   });
@@ -524,10 +160,19 @@ export function render(el, _p, s) {
     specQ: '',
     dimScroll: { ...(saved.dimScroll || {}) },
     dimExpanded: { ...(saved.dimExpanded || {}) },
+    dimPinned: { ...(saved.dimPinned || {}) },
+    dimScanY: { ...(saved.dimScanY || {}) },
+    dimZoom: { ...(saved.dimZoom || {}) },
     allListScroll: Number(saved.allListScroll) || 0,
     overviewScroll: Number(saved.overviewScroll) || 0,
   };
 
+  if (state.dim && hasUrl) {
+    state.dimScanY[state.dim] = par.y != null ? parseYFilter(par.y) : null;
+    state.dimPinned[state.dim] = par.pin
+      ? par.pin.split(',').filter((id) => oreById.has(id)).slice(0, 3)
+      : [];
+  }
   if (par.ore && oreById.has(par.ore)) {
     state.tab = 'ores';
     if (state.dim) state.dimExpanded[state.dim] = par.ore;
@@ -537,7 +182,6 @@ export function render(el, _p, s) {
   const bodyHost = h('div.ores-body');
   mount(el, dimBar, bodyHost);
 
-  /** Зберігає фільтри, поточний екран та всі позиції прокрутки (у view-state + URL hash). */
   const persistState = (updateUrl = true) => {
     setViewState('ores', {
       tab: state.tab,
@@ -549,6 +193,9 @@ export function render(el, _p, s) {
       sort: state.sort,
       dimScroll: state.dimScroll,
       dimExpanded: state.dimExpanded,
+      dimPinned: state.dimPinned,
+      dimScanY: state.dimScanY,
+      dimZoom: state.dimZoom,
       allListScroll: state.allListScroll,
       overviewScroll: state.overviewScroll,
     });
@@ -561,6 +208,9 @@ export function render(el, _p, s) {
       if (state.dim) {
         p.set('dim', state.dim);
         if (state.dimExpanded[state.dim]) p.set('ore', state.dimExpanded[state.dim]);
+        if (state.dimScanY[state.dim] != null) p.set('y', String(state.dimScanY[state.dim]));
+        const pins = (state.dimPinned[state.dim] || []).filter(Boolean);
+        if (pins.length) p.set('pin', pins.join(','));
       } else if (state.ore) {
         p.set('ore', state.ore);
       }
@@ -574,22 +224,7 @@ export function render(el, _p, s) {
   };
   const persistScrollDebounced = debounce(() => persistState(false), 180);
 
-  /** Фільтрує руди за поточним виміром, пошуком / висотою Y, типом і модом. */
-  const getFilteredOres = (dimId = state.dim) => {
-    const base = dimId ? ores.filter((o) => (o.dims || []).includes(dimId)) : ores;
-    const yVal = parseYFilter(state.q);
-    const ql = yVal == null ? state.q.trim().toLowerCase() : '';
-    return base.filter((o) => {
-      if (state.kind && o.kind !== state.kind) return false;
-      if (state.mod && o.mod !== state.mod) return false;
-      if (yVal != null) return spawnsAtY(o, yVal, dimId);
-      if (ql) return (searchCache.get(o.id) || '').includes(ql);
-      return true;
-    }).sort((a, b) => a.name.localeCompare(b.name, 'uk'));
-  };
-
-  /** Оновлює списки опцій із піктограмами у дропдаунах типу й мода під поточну вибірку виміру.
-   * @param {ReturnType<typeof createIconDropdown>} kindDd @param {ReturnType<typeof createIconDropdown>} modDd @param {string} dimId */
+  /** @param {ReturnType<typeof createIconDropdown>} kindDd @param {ReturnType<typeof createIconDropdown>} modDd @param {string} dimId */
   const fillFilterDropdowns = (kindDd, modDd, dimId) => {
     const scope = dimId ? ores.filter((o) => (o.dims || []).includes(dimId)) : ores;
     /** @type {Map<string, number>} */
@@ -601,7 +236,7 @@ export function render(el, _p, s) {
       const prev = modCnt.get(o.mod);
       modCnt.set(o.mod, { name: o.mod_name || o.mod, n: (prev?.n || 0) + 1, blocks: prev?.blocks || o.blocks || [] });
     }
-    const kindOpts = [
+    kindDd.setOptions([
       { value: '', label: 'Усі типи', count: scope.length, icon: () => h('span.ores-dd-ico', null, kindIconSvg('all')) },
       ...Object.entries(KIND_META)
         .filter(([k]) => kindCnt.has(k) || state.kind === k)
@@ -611,11 +246,10 @@ export function render(el, _p, s) {
           count: kindCnt.get(k) || 0,
           icon: () => h('span.ores-dd-ico', null, kindIconSvg(k)),
         })),
-    ];
-    kindDd.setOptions(kindOpts, state.kind);
+    ], state.kind);
 
     const sortedMods = [...modCnt.entries()].sort((a, b) => a[1].name.localeCompare(b[1].name, 'uk'));
-    const modOpts = [
+    modDd.setOptions([
       { value: '', label: 'Усі моди', count: sortedMods.length, icon: () => createModMiniIcon(s, '') },
       ...sortedMods.map(([mid, info]) => ({
         value: mid,
@@ -623,8 +257,7 @@ export function render(el, _p, s) {
         count: info.n,
         icon: () => createModMiniIcon(s, mid, info.blocks),
       })),
-    ];
-    modDd.setOptions(modOpts, state.mod);
+    ], state.mod);
   };
 
   /** Верхня нерухома смуга 8 вимірів + Особливі / Вимкнено. */
@@ -655,21 +288,11 @@ export function render(el, _p, s) {
       h('div.ores-dim-group.is-right', null, extraBtns));
   };
 
-  /** Будує інтерактивну панель горизонтального графіка + деталей однієї руди (спільна для inline-акордеона й картки в «Усі виміри»).
-   * @param {OreEntry} ore @param {{ preferredDim?: string | null, markY?: number | null, onClose?: () => void, inline?: boolean }} [opts] */
-  const buildOreDetailPanel = (ore, opts = {}) => {
-    const card = buildOreChartCard(ore, meta, { preferredDim: opts.preferredDim || null });
-    const dims = card?.dimensions || [];
-    let dIdx = card ? (card.defaultDimIdx || 0) : 0;
-    let zoom = false;
-
-    const chartHost = h('div.ores-drawer-chart');
-    const infoHost = h('div.ores-drawer-info');
-    const modObj = s.modById.get(ore.mod);
-
-    const blocksList = h('ul.ores-blocks-list');
-    const drawBlocks = () => {
-      mount(blocksList, (ore.blocks || []).map((b) => {
+  /** Список блоків руди з лінивим підвантаженням українських назв із names.json. @param {OreEntry} ore */
+  const buildBlocksList = (ore) => {
+    const listEl = h('ul.ores-blocks-list');
+    const draw = () => {
+      mount(listEl, (ore.blocks || []).map((b) => {
         const ic = itemIconUrl(s, b);
         return h('li.ores-block-row', null,
           ic ? h('img.ores-block-ic', { src: ic, alt: '', width: 18, height: 18, loading: 'lazy' }) : h('span.ores-block-dot'),
@@ -677,13 +300,667 @@ export function render(el, _p, s) {
           h('code.small.muted', null, b));
       }));
     };
-    drawBlocks();
-    if (!s.names) ensureNames(s).then(() => { if (blocksList.isConnected) drawBlocks(); });
+    draw();
+    if (!s.names) ensureNames(s).then(() => { if (listEl.isConnected) draw(); });
+    return listEl;
+  };
+
+  // ============================================================================
+  // РЕЖИМ A (G10 ВАРІАНТ 1): ВЕРТИКАЛЬНИЙ ГЕОЛОГІЧНИЙ РОЗРІЗ У СТИЛІ TERRARIA
+  // Зліва: закріплена шахта + сканер Y + порівняння 2–3 руд + зум.
+  // Між колонками: жива світна лінія-виноска linkLine.
+  // Справа: чистий скрол-список руд із вертикальними мініатюрами й інлайн «Пам'яткою шахтаря».
+  // ============================================================================
+  const renderDimensionMode = (/** @type {string} */ dimId) => {
+    const dm = dimsMap[dimId];
+    const prof = dm?.profile;
+    if (!dm || !prof) { state.dim = ''; drawAll(); return; }
+
+    const yMin = prof.y_min;
+    const yMax = prof.y_max;
+    const dimOres = ores.filter((o) => (o.dims || []).includes(dimId));
+    const entries = dimOres.map((o) => {
+      const spawns = (o.spawns || []).filter((sp) => sp.dim === dimId);
+      const curve = computeDensityCurve(spawns, yMin, yMax, prof.surface_y ?? prof.sea_level ?? null);
+      const summary = summarizeSpawns(spawns, spLabels, curve);
+      const spans = spawns
+        .filter((sp) => sp.y_min != null && sp.y_max != null)
+        .map((sp) => ({ yMin: Math.max(yMin, /** @type {number} */ (sp.y_min)), yMax: Math.min(yMax, /** @type {number} */ (sp.y_max)) }));
+      return { ore: o, id: o.id, spawns, curve, summary, spans, icon: iconCache.get(o.id) || null };
+    });
+    const entryById = new Map(entries.map((e) => [e.id, e]));
+
+    // Фоновий профіль «багатства глибин» (скільки активних руд на кожному рівні Y)
+    const wStep = Math.max(2, Math.round((yMax - yMin) / 72));
+    /** @type {{ y: number, cnt: number }[]} */
+    const wealthPts = [];
+    let maxWealth = 1;
+    for (let y = yMin; y <= yMax; y += wStep) {
+      let cnt = 0;
+      for (const e of entries) {
+        if (!e.curve.surfaceOnly && densityAt(e.curve.points, y) > 0) cnt++;
+      }
+      if (cnt > maxWealth) maxWealth = cnt;
+      wealthPts.push({ y, cnt });
+    }
+
+    const countOresAtY = (/** @type {number} */ yVal) => {
+      let cnt = 0;
+      for (const e of entries) {
+        if (!e.curve.surfaceOnly && densityAt(e.curve.points, yVal) > 0) cnt++;
+      }
+      return cnt;
+    };
+    const getStratumAtY = (/** @type {number} */ yVal) => (prof.strata || []).find((st) => yVal >= st.y_min && yVal <= st.y_max) || null;
+
+    // Стан поточного виміру
+    let pinned = (state.dimPinned[dimId] || []).filter((id) => entryById.has(id)).slice(0, 3);
+    state.dimPinned[dimId] = pinned;
+    let openOreId = state.dimExpanded[dimId] && entryById.has(state.dimExpanded[dimId]) ? state.dimExpanded[dimId] : '';
+    let scanY = state.dimScanY[dimId] != null && state.dimScanY[dimId] >= yMin && state.dimScanY[dimId] <= yMax
+      ? /** @type {number} */ (state.dimScanY[dimId])
+      : null;
+    let zoom = Boolean(state.dimZoom[dimId]);
+    let hoverOreId = '';
+    /** @type {number | null} */
+    let hoverY = null;
+
+    // Якщо руда не вибрана й немає закріплених/сканера, показуємо найзнаковішу руду виміру на шахті з 1-ї секунди
+    const defaultHighlightId = (() => {
+      const preferred = dimId === 'minecraft:overworld' ? 'minecraft:diamond'
+        : dimId === 'allthemodium:mining' ? 'allthemodium:allthemodium'
+        : dimId === 'minecraft:the_nether' ? 'minecraft:netherite_scrap'
+        : dimId === 'minecraft:the_end' ? 'allthemodium:unobtainium'
+        : '';
+      return preferred && entryById.has(preferred) ? preferred : (entries[0]?.id || '');
+    })();
+    if (!openOreId && !pinned.length && scanY == null && !state.q.trim() && !state.kind && !state.mod && defaultHighlightId) {
+      openOreId = defaultHighlightId;
+      state.dimExpanded[dimId] = openOreId;
+    }
+
+    // DOM-каркас Варіанта 1
+    const shaftHead = h('div.ores-shaft-head');
+    const shaftStage = h('div.ores-shaft-stage');
+    const scannerBar = h('div.ores-scanner-bar');
+    const shaftPanel = h('section.ores-shaft-panel', { 'aria-label': `Вертикальний геологічний розріз: ${dm.name}` },
+      shaftHead, shaftStage, scannerBar);
+
+    const searchInp = /** @type {HTMLInputElement} */ (h('input.ores-search.ores-tb-search', {
+      type: 'search',
+      value: state.q,
+      placeholder: 'Пошук руди, породи або висоти Y (напр. -58)…',
+      'aria-label': 'Пошук руд у вимірі або висоти Y',
+      oninput: debounce((/** @type {Event} */ e) => {
+        state.q = /** @type {HTMLInputElement} */ (e.target).value;
+        const parsedY = parseYFilter(state.q);
+        if (parsedY != null && parsedY >= yMin && parsedY <= yMax) {
+          scanY = parsedY;
+          state.dimScanY[dimId] = scanY;
+        }
+        drawShaft();
+        drawList(false);
+        scheduleLink();
+      }, 110),
+    }));
+    const kindDd = createIconDropdown({
+      ariaLabel: 'Тип руди',
+      className: 'ores-tb-sel',
+      onChange: (val) => { state.kind = val; drawList(false); scheduleLink(); },
+    });
+    const modDd = createIconDropdown({
+      ariaLabel: 'Мод',
+      className: 'ores-tb-sel',
+      onChange: (val) => { state.mod = val; drawList(false); scheduleLink(); },
+    });
+    const sortDd = createIconDropdown({
+      ariaLabel: 'Сортування',
+      className: 'ores-tb-sel',
+      onChange: (val) => { state.sort = val; drawList(false); scheduleLink(); },
+    });
+    sortDd.setOptions([
+      { value: 'depth', label: 'За глибиною Y', icon: () => h('span.ores-dd-ico', null, kindIconSvg('sort_depth')) },
+      { value: 'name', label: 'За назвою А–Я', icon: () => h('span.ores-dd-ico', null, kindIconSvg('sort_name')) },
+    ], state.sort === 'name' ? 'name' : 'depth');
+
+    const listMetaRow = h('div.ores-list-meta');
+    const scanBannerSlot = h('div');
+    const listHead = h('div.ores-list-head', null,
+      h('div.ores-list-tools', null, searchInp, kindDd.el, modDd.el, sortDd.el),
+      listMetaRow,
+      scanBannerSlot);
+
+    const listScroll = h('div.ores-list-scroll');
+    const listPanel = h('section.ores-list-panel', { 'aria-label': `Список руд: ${dm.name}` }, listHead, listScroll);
+    const linkSvg = /** @type {SVGSVGElement} */ (document.createElementNS(SVG_NS, 'svg'));
+    linkSvg.setAttribute('class', 'ores-link-svg');
+    linkSvg.setAttribute('aria-hidden', 'true');
+
+    const splitStage = h('div.ores-split', null, shaftPanel, listPanel, linkSvg);
+    mount(bodyHost, splitStage);
+
+    /** @type {ReturnType<typeof renderDimensionShaft> | null} */
+    let shaftGeo = null;
+    /** @type {Map<string, { cardEl: HTMLElement, slotEl: HTMLElement }>} */
+    const cardRefs = new Map();
+    let rafLinkId = 0;
+
+    const getActiveCurves = () => {
+      /** @type {{ entry: any, color: string, mode: string }[]} */
+      const list = [];
+      if (pinned.length) {
+        pinned.forEach((id, idx) => {
+          const e = entryById.get(id);
+          if (e) list.push({ entry: e, color: CMP_COLORS[idx % CMP_COLORS.length], mode: 'pinned' });
+        });
+        const extra = hoverOreId || openOreId;
+        if (extra && entryById.has(extra) && !pinned.includes(extra)) {
+          list.push({ entry: entryById.get(extra), color: 'var(--text)', mode: 'preview' });
+        }
+      } else {
+        const focus = hoverOreId || openOreId;
+        if (focus && entryById.has(focus)) {
+          list.push({
+            entry: entryById.get(focus),
+            color: CMP_COLORS[0],
+            mode: hoverOreId && hoverOreId !== openOreId ? 'hover' : 'selected',
+          });
+        }
+      }
+      return list;
+    };
+
+    const canZoomNow = () => {
+      const ranged = getActiveCurves().filter((c) => !c.entry.curve.surfaceOnly && c.entry.curve.oreMin != null);
+      if (!ranged.length) return false;
+      const lo = Math.min(...ranged.map((c) => c.entry.curve.oreMin));
+      const hi = Math.max(...ranged.map((c) => c.entry.curve.oreMax));
+      return ((hi - lo) / Math.max(1, yMax - yMin)) < 0.56;
+    };
+
+    const scheduleLink = () => {
+      if (rafLinkId) cancelAnimationFrame(rafLinkId);
+      rafLinkId = requestAnimationFrame(() => {
+        rafLinkId = 0;
+        const targetId = hoverOreId || openOreId || (pinned.length === 1 ? pinned[0] : '');
+        const ref = targetId ? cardRefs.get(targetId) : null;
+        drawOreLinkLine(linkSvg, splitStage, shaftPanel, listScroll, ref?.cardEl, shaftGeo, targetId);
+      });
+    };
+
+    const setScanY = (/** @type {number | null} */ nextY) => {
+      scanY = nextY == null ? null : Math.max(yMin, Math.min(yMax, nextY));
+      state.dimScanY[dimId] = scanY;
+      // Якщо пошук містив лише число Y, скидаємо його разом зі сканером
+      if (scanY == null && parseYFilter(state.q) != null) {
+        state.q = '';
+        searchInp.value = '';
+      }
+      persistState();
+      drawShaft();
+      drawList(false);
+      scheduleLink();
+    };
+
+    const togglePin = (/** @type {string} */ oreId) => {
+      const idx = pinned.indexOf(oreId);
+      if (idx >= 0) pinned = pinned.filter((x) => x !== oreId);
+      else pinned = [...pinned.slice(-2), oreId];
+      state.dimPinned[dimId] = pinned;
+      persistState();
+      drawShaftHead();
+      drawShaft();
+      drawList(false);
+      scheduleLink();
+    };
+
+    const drawScannerBar = () => {
+      const yVal = hoverY != null ? hoverY : scanY;
+      const locked = hoverY == null && scanY != null;
+      scannerBar.className = `ores-scanner-bar${locked ? ' is-locked' : ''}`;
+      if (yVal == null) {
+        mount(scannerBar,
+          h('span.ores-sc-y', null, '⛏ Сканер Y'),
+          h('span.ores-sc-rock.is-hint', null, 'Наведіть на розріз — живий скан · клік по глибині фільтрує список справа'));
+        return;
+      }
+      const st = getStratumAtY(yVal);
+      const cnt = countOresAtY(yVal);
+      const densBits = getActiveCurves()
+        .filter((c) => c.mode !== 'preview')
+        .map((c) => h('span', { style: { color: c.color } }, `${densityAt(c.entry.curve.points, yVal)}%`));
+
+      mount(scannerBar,
+        h('span.ores-sc-y', null, `${locked ? '⛏ Скан ' : ''}Y ${yVal}`),
+        h('span.ores-sc-rock', null, st ? st.label : dm.name),
+        densBits.length ? h('span.ores-sc-dens', { title: 'Густина вибраної/закріплених руд на цій висоті' }, densBits) : null,
+        h('span.ores-sc-cnt', null, oreWord(cnt)),
+        locked ? h('span.ores-sc-step', null,
+          h('button.ores-sc-btn', { type: 'button', title: 'Глибше −4', onclick: () => setScanY(yVal - 4) }, '−4'),
+          h('button.ores-sc-btn', { type: 'button', title: 'Глибше −1', onclick: () => setScanY(yVal - 1) }, '−1'),
+          h('button.ores-sc-btn', { type: 'button', title: 'Вище +1', onclick: () => setScanY(yVal + 1) }, '+1'),
+          h('button.ores-sc-btn', { type: 'button', title: 'Вище +4', onclick: () => setScanY(yVal + 4) }, '+4'),
+          h('button.ores-sc-btn', { type: 'button', title: 'Скинути сканер (Esc)', onclick: () => setScanY(null) }, '✕')) : null);
+    };
+
+    const drawShaftHead = () => {
+      const zoomOk = canZoomNow();
+      if (!zoomOk && zoom) {
+        zoom = false;
+        state.dimZoom[dimId] = false;
+      }
+      const subKids = [];
+      if (pinned.length) {
+        subKids.push(h('span', null, 'Порівняння:'));
+        pinned.forEach((id, idx) => {
+          const e = entryById.get(id);
+          if (!e) return;
+          const col = CMP_COLORS[idx % CMP_COLORS.length];
+          subKids.push(h('span.ores-cmp-chip', { style: { '--cc': col } },
+            h('span.ores-cmp-dot'),
+            e.icon ? h('img.ores-cmp-ic', { src: e.icon, alt: '', width: 15, height: 15 }) : null,
+            h('span', null, e.ore.name),
+            e.curve.peakY != null ? h('span.ores-cmp-pk', null, `★${e.curve.peakY}`) : null,
+            h('button.ores-cmp-x', { type: 'button', title: 'Зняти з порівняння', onclick: () => togglePin(id) }, '✕')));
+        });
+        if (pinned.length < 3) {
+          subKids.push(h('span.ores-cmp-more', null, `(+${3 - pinned.length} через `, pinIconSvg(), ')'));
+        }
+        subKids.push(h('button.ores-clear-btn', {
+          type: 'button',
+          onclick: () => { pinned = []; state.dimPinned[dimId] = []; persistState(); drawShaftHead(); drawShaft(); drawList(false); scheduleLink(); },
+        }, 'Очистити'));
+      } else {
+        const active = openOreId ? entryById.get(openOreId) : null;
+        if (active) {
+          subKids.push(h('span.ores-cmp-chip', { style: { '--cc': CMP_COLORS[0] } },
+            h('span.ores-cmp-dot'),
+            active.icon ? h('img.ores-cmp-ic', { src: active.icon, alt: '', width: 15, height: 15 }) : null,
+            h('span', null, active.ore.name),
+            active.curve.peakY != null ? h('span.ores-cmp-pk', null, `★ Y ${active.curve.peakY}`) : null));
+          subKids.push(h('button.ores-clear-btn.is-ic', {
+            type: 'button',
+            onclick: () => togglePin(active.id),
+          }, pinIconSvg(), 'Закріпити для порівняння'));
+        } else {
+          subKids.push(h('span', null, prof.summary || `${dm.name} · Y ${yMin}..${yMax}`));
+        }
+      }
+
+      mount(shaftHead,
+        h('div.ores-shaft-top', null,
+          h('div.ores-shaft-title-box', null,
+            h('h1', null, dm.name),
+            h(`span.soc-kind${profileKindCls(prof.kind)}`, null, prof.kind_uk),
+            h('span.ores-pill.is-mono', null, `Y ${yMin}..${yMax}`),
+            h('span.ores-pill.is-mono', null, oreWord(entries.length))),
+          h('div.ores-shaft-controls', null,
+            h(`button.ores-tool-btn${zoom ? '.is-active' : ''}`, {
+              type: 'button',
+              disabled: !zoomOk,
+              title: zoomOk ? 'Наблизити до діапазону вибраних руд' : 'Оберіть або закріпіть руду з вужчим діапазоном висот',
+              onclick: () => {
+                zoom = !zoom;
+                state.dimZoom[dimId] = zoom;
+                persistState(false);
+                drawShaftHead();
+                drawShaft();
+                scheduleLink();
+              },
+            }, zoom ? 'Весь вимір' : '🔍 Зум'))),
+        h('div.ores-shaft-sub', null, subKids),
+        prof.note ? h('div.ores-shaft-note', null, `ℹ ${prof.note}`) : null);
+    };
+
+    const drawShaft = () => {
+      shaftGeo = renderDimensionShaft(shaftStage, {
+        dimId,
+        dimName: dm.name,
+        prof,
+        wealthPts,
+        maxWealth,
+        activeCurves: getActiveCurves(),
+        frontOreId: hoverOreId || openOreId,
+        zoom,
+        canZoom: canZoomNow(),
+        scanY,
+        countOresAtY,
+        onHoverY: (y) => { hoverY = y; drawScannerBar(); },
+        onClickY: (y) => { setScanY(scanY === y ? null : y); },
+      });
+      drawScannerBar();
+    };
+
+    /** Будує інлайн-панель «Пам'ятка шахтаря + міні-табличка жил + блоки» під рядком руди. */
+    const buildInlineDrawer = (/** @type {(typeof entries)[number]} */ entry, /** @type {() => void} */ onClose) => {
+      const o = entry.ore;
+      const modObj = s.modById.get(o.mod);
+      const isPinned = pinned.includes(o.id);
+      const otherDims = (o.dims || []).filter((did) => did !== dimId && dimsMap[did]);
+
+      return h('div.ores-card-drawer', null,
+        h('div.ores-drawer-top', null,
+          h('div.ores-drawer-sub', null,
+            o.en && o.en !== o.name ? `${o.en} · ` : '',
+            KIND_META[o.kind]?.label || o.kind),
+          h('div.ores-drawer-acts', null,
+            h(`button.ores-tool-btn${isPinned ? '.is-active' : ''}`, {
+              type: 'button',
+              onclick: (/** @type {MouseEvent} */ e) => { e.stopPropagation(); togglePin(o.id); },
+            }, isPinned ? '✓ У порівнянні' : [pinIconSvg(), ' Порівняти']),
+            modObj ? h('a.btn.small.primary', { href: `#/mod/${modObj.id}` }, `${modObj.name} →`) : null,
+            h('button.ores-tool-btn', {
+              type: 'button',
+              title: 'Згорнути',
+              onclick: (/** @type {MouseEvent} */ e) => { e.stopPropagation(); onClose(); },
+            }, 'Згорнути ▴'))),
+        entry.summary ? renderSpawnSummaryBlock(entry.summary) : null,
+        h('div.ores-drawer-sec', null,
+          h('div.ores-drawer-sec-title', null, `Блоки (${(o.blocks || []).length})`),
+          buildBlocksList(o),
+          o.tag ? h('div.small.muted.ores-tag-row', null, 'Тег: ', h('code', null, `#${o.tag}`)) : null),
+        otherDims.length ? h('div.ores-drawer-others', null,
+          h('span.small.muted', null, 'Також є у вимірах:'),
+          ...otherDims.map((did) => h('button.ores-pill.is-dim', {
+            type: 'button',
+            onclick: (/** @type {MouseEvent} */ e) => {
+              e.stopPropagation();
+              state.dim = did;
+              state.dimExpanded[did] = o.id;
+              drawAll();
+            },
+          }, `${dimsMap[did].name} →`))) : null);
+    };
+
+    const drawList = (restoreScroll = true) => {
+      const prevScroll = restoreScroll ? (state.dimScroll[dimId] || 0) : listScroll.scrollTop;
+      persistState();
+      fillFilterDropdowns(kindDd, modDd, dimId);
+
+      const qY = parseYFilter(state.q);
+      const yFilter = scanY != null ? scanY : (qY != null && qY >= yMin && qY <= yMax ? qY : null);
+      const ql = qY == null ? state.q.trim().toLowerCase() : '';
+      const hasFilter = Boolean(state.q.trim() || state.kind || state.mod || scanY != null);
+
+      let filtered = entries.filter((e) => {
+        if (state.kind && e.ore.kind !== state.kind) return false;
+        if (state.mod && e.ore.mod !== state.mod) return false;
+        if (yFilter != null) {
+          if (e.curve.surfaceOnly) return false;
+          return densityAt(e.curve.points, yFilter) > 0;
+        }
+        if (ql) return (searchCache.get(e.id) || '').includes(ql);
+        return true;
+      });
+
+      if (yFilter != null) {
+        filtered = [...filtered].sort((a, b) =>
+          (densityAt(b.curve.points, yFilter) - densityAt(a.curve.points, yFilter))
+          || a.ore.name.localeCompare(b.ore.name, 'uk'));
+      } else if (state.sort === 'name') {
+        filtered = [...filtered].sort((a, b) => a.ore.name.localeCompare(b.ore.name, 'uk'));
+      } else {
+        filtered = [...filtered].sort((a, b) =>
+          ((a.ore.kind === 'ore' ? 0 : 1) - (b.ore.kind === 'ore' ? 0 : 1))
+          || ((a.curve.peakY ?? a.curve.oreMin ?? 999) - (b.curve.peakY ?? b.curve.oreMin ?? 999))
+          || a.ore.name.localeCompare(b.ore.name, 'uk'));
+      }
+
+      mount(listMetaRow,
+        h('span', null, yFilter != null
+          ? `Фільтр Y ${yFilter}: ${oreWord(filtered.length)}`
+          : `Показано ${filtered.length} із ${entries.length} · наведи для підсвітки й лінії, клік — Пам'ятка шахтаря`),
+        hasFilter ? h('button.ores-clear-btn', {
+          type: 'button',
+          onclick: () => {
+            state.q = '';
+            state.kind = '';
+            state.mod = '';
+            searchInp.value = '';
+            scanY = null;
+            state.dimScanY[dimId] = null;
+            drawShaft();
+            drawList(false);
+            scheduleLink();
+          },
+        }, 'Скинути все') : null);
+
+      if (scanY != null) {
+        const st = getStratumAtY(scanY);
+        mount(scanBannerSlot, h('div.ores-scan-banner', null,
+          h('span', null, '⛏ Що можна знайти на ', h('strong', null, `Y ${scanY}`),
+            st ? ` (${st.label})` : '', ' — ', h('strong', null, oreWord(filtered.length)), ' за густиною'),
+          h('span.ores-sc-step', null,
+            h('button.ores-sc-btn', { type: 'button', title: 'Глибше −1', onclick: () => setScanY(/** @type {number} */ (scanY) - 1) }, '−1'),
+            h('button.ores-sc-btn', { type: 'button', title: 'Вище +1', onclick: () => setScanY(/** @type {number} */ (scanY) + 1) }, '+1'),
+            h('button.ores-clear-btn', { type: 'button', onclick: () => setScanY(null) }, 'Скинути'))));
+      } else {
+        mount(scanBannerSlot);
+      }
+
+      cardRefs.clear();
+      if (!filtered.length) {
+        mount(listScroll, h('div.empty', null, 'За поточними фільтрами в цьому вимірі руд не знайдено.'));
+        return;
+      }
+
+      /** Прокручує лише внутрішній контейнер списку руд (не чіпаючи вікно браузера). */
+      const scrollCardIntoList = (/** @type {HTMLElement} */ cardEl, smooth = false) => {
+        if (listScroll.scrollHeight <= listScroll.clientHeight + 2) return;
+        const sr = listScroll.getBoundingClientRect();
+        const cr = cardEl.getBoundingClientRect();
+        const rowEl = /** @type {HTMLElement} */ (cardEl.querySelector('.ores-card-row') || cardEl);
+        const rr = rowEl.getBoundingClientRect();
+        const topDelta = rr.top - sr.top;
+        const botDelta = cr.bottom - sr.bottom;
+        let nextTop = listScroll.scrollTop;
+        if (!smooth) {
+          nextTop = Math.max(0, listScroll.scrollTop + topDelta - 8);
+        } else if (topDelta < 6) {
+          nextTop = Math.max(0, listScroll.scrollTop + topDelta - 8);
+        } else if (botDelta > -6) {
+          const maxShift = Math.max(0, topDelta - 8);
+          nextTop = listScroll.scrollTop + Math.min(botDelta + 10, maxShift);
+        } else {
+          return;
+        }
+        listScroll.scrollTo({ top: nextTop, behavior: smooth ? 'smooth' : 'auto' });
+      };
+
+      /** Плавне інлайн-розгортання / згортання на місці без перерендеру списку й стрибків скролу. */
+      const toggleOpen = (/** @type {string} */ targetId, scrollInto = false) => {
+        const nextId = openOreId === targetId ? '' : targetId;
+        if (openOreId && cardRefs.has(openOreId)) {
+          const prev = cardRefs.get(openOreId);
+          prev?.cardEl.classList.remove('is-open');
+          prev?.cardEl.querySelector('.ores-card-row')?.setAttribute('aria-expanded', 'false');
+          if (prev?.slotEl) mount(prev.slotEl);
+        }
+        openOreId = nextId;
+        if (nextId) state.dimExpanded[dimId] = nextId;
+        else delete state.dimExpanded[dimId];
+        persistState();
+
+        if (nextId && cardRefs.has(nextId)) {
+          const cur = cardRefs.get(nextId);
+          const ent = entryById.get(nextId);
+          if (cur && ent) {
+            cur.cardEl.classList.add('is-open');
+            cur.cardEl.querySelector('.ores-card-row')?.setAttribute('aria-expanded', 'true');
+            mount(cur.slotEl, buildInlineDrawer(ent, () => toggleOpen(nextId, false)));
+            if (scrollInto) {
+              requestAnimationFrame(() => {
+                scrollCardIntoList(cur.cardEl, true);
+                scheduleLink();
+              });
+            }
+          }
+        }
+        drawShaftHead();
+        drawShaft();
+        scheduleLink();
+      };
+
+      const cards = filtered.map((entry) => {
+        const o = entry.ore;
+        const pinIdx = pinned.indexOf(o.id);
+        const isPinned = pinIdx >= 0;
+        const pinColor = isPinned ? CMP_COLORS[pinIdx % CMP_COLORS.length] : CMP_COLORS[0];
+        const densAtScan = yFilter != null ? densityAt(entry.curve.points, yFilter) : null;
+        const yRangeTxt = entry.curve.surfaceOnly
+          ? (entry.curve.surfaceKind === 'ocean_floor' ? 'дно водойм' : 'поверхня')
+          : `Y ${entry.curve.oreMin}..${entry.curve.oreMax}`;
+        const pkTxt = !entry.curve.surfaceOnly && entry.curve.peakY != null ? `пік ${entry.curve.peakY}` : '';
+        const maxAir = Math.max(0, ...(entry.summary?.rows || []).map((/** @type {any} */ r) => r.airPct || 0));
+        const caveExp = (entry.spawns || []).some((sp) => (sp.special || []).some((k) => k === 'cave_exposed_up' || k === 'cave_exposed_down'));
+
+        const slotEl = h('div.ores-inline-slot');
+        const rowEl = h('div.ores-card-row', {
+          role: 'button',
+          tabindex: '0',
+          'aria-expanded': 'false',
+          onclick: () => toggleOpen(o.id, true),
+          onkeydown: (/** @type {KeyboardEvent} */ e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleOpen(o.id, true); }
+          },
+        },
+        buildMiniVerticalSvg(prof, entry.spans, entry.curve.peakY, { colorVar: pinColor, scanY: yFilter }),
+        oreIconEl(entry.icon, 'sm'),
+        h('div.ores-card-info', null,
+          h('div.ores-card-name', null, o.name),
+          h('div.ores-card-sub', null,
+            h('span', null, o.mod_name || o.mod),
+            o.kind !== 'ore' ? h('span.ores-mini-tag.is-info', null, KIND_META[o.kind]?.label || o.kind) : null,
+            maxAir >= 99 ? h('span.ores-mini-tag', null, 'лише в породі') : null,
+            caveExp ? h('span.ores-mini-tag.is-info', null, 'у печерах') : null)),
+        h('div.ores-card-right', null,
+          densAtScan != null ? h('span.ores-dens-pill', { title: `Густина на Y ${yFilter}` }, `${densAtScan}%`) : null,
+          h('div.ores-card-ybox', null,
+            h('span.ores-card-y', null, yRangeTxt),
+            pkTxt ? h('span.ores-card-pk', null, pkTxt) : null),
+          h(`button.ores-pin-btn${isPinned ? '.is-pinned' : ''}`, {
+            type: 'button',
+            style: isPinned ? { '--pin-c': pinColor } : null,
+            title: isPinned ? 'Зняти з порівняння' : 'Закріпити на розрізі для порівняння (до 3)',
+            'aria-pressed': isPinned ? 'true' : 'false',
+            onclick: (/** @type {MouseEvent} */ e) => { e.stopPropagation(); togglePin(o.id); },
+          }, pinIconSvg()),
+          h('span.ores-chev', { 'aria-hidden': 'true' }, '▾')));
+
+        const cardEl = h(`div.ores-card${isPinned ? '.is-pinned' : ''}`, {
+          'data-ore-id': o.id,
+          style: isPinned ? { '--pin-c': pinColor } : null,
+          onmouseenter: () => {
+            if (hoverOreId !== o.id) {
+              hoverOreId = o.id;
+              drawShaft();
+              scheduleLink();
+            }
+          },
+          onmouseleave: () => {
+            if (hoverOreId === o.id) {
+              hoverOreId = '';
+              drawShaft();
+              scheduleLink();
+            }
+          },
+        }, rowEl, slotEl);
+
+        cardRefs.set(o.id, { cardEl, slotEl });
+        return cardEl;
+      });
+
+      mount(listScroll, cards);
+
+      // Відновлюємо розгорнуту руду, якщо вона є у відфільтрованому списку
+      if (openOreId && cardRefs.has(openOreId)) {
+        const cur = cardRefs.get(openOreId);
+        const ent = entryById.get(openOreId);
+        if (cur && ent) {
+          cur.cardEl.classList.add('is-open');
+          cur.cardEl.querySelector('.ores-card-row')?.setAttribute('aria-expanded', 'true');
+          mount(cur.slotEl, buildInlineDrawer(ent, () => toggleOpen(openOreId, false)));
+        }
+      }
+
+      requestAnimationFrame(() => {
+        if (restoreScroll && prevScroll > 0) listScroll.scrollTop = prevScroll;
+        if (openOreId && cardRefs.has(openOreId)) {
+          const curEl = cardRefs.get(openOreId)?.cardEl;
+          if (curEl) {
+            const sr = listScroll.getBoundingClientRect();
+            const rowEl = /** @type {HTMLElement} */ (curEl.querySelector('.ores-card-row') || curEl);
+            const rr = rowEl.getBoundingClientRect();
+            const rowVisible = rr.top >= sr.top + 4 && rr.bottom <= sr.bottom - 4;
+            if (!rowVisible || (restoreScroll && prevScroll === 0)) {
+              scrollCardIntoList(curEl, false);
+            }
+          }
+        }
+        scheduleLink();
+      });
+    };
+
+    const onScroll = () => {
+      state.dimScroll[dimId] = listScroll.scrollTop;
+      persistScrollDebounced();
+      scheduleLink();
+    };
+    const onResize = () => { drawShaft(); scheduleLink(); };
+    const onKeyDown = (/** @type {KeyboardEvent} */ e) => {
+      if (e.key === 'Escape' && scanY != null) setScanY(null);
+    };
+    const ro = new ResizeObserver(() => {
+      if (!shaftStage.isConnected) { ro.disconnect(); return; }
+      drawShaft();
+      scheduleLink();
+    });
+
+    listScroll.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
+    window.addEventListener('keydown', onKeyDown);
+    ro.observe(shaftStage);
+
+    const onHash = () => {
+      if (!location.hash.startsWith('#/ores')) {
+        cleanupDimListeners?.();
+        cleanupDimListeners = null;
+      }
+    };
+    window.addEventListener('hashchange', onHash);
+
+    cleanupDimListeners = () => {
+      if (rafLinkId) { cancelAnimationFrame(rafLinkId); rafLinkId = 0; }
+      ro.disconnect();
+      listScroll.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('hashchange', onHash);
+    };
+
+    drawShaftHead();
+    drawShaft();
+    drawList(true);
+  };
+
+  // ============================================================================
+  // РЕЖИМ B: «УСІ ВИМІРИ» (список 132 руд зліва + 8 карток із текстурами / вертикальний розріз руди)
+  // ============================================================================
+  const buildStandaloneOrePanel = (/** @type {OreEntry} */ ore, /** @type {number | null} */ markY) => {
+    const card = buildOreChartCard(ore, meta);
+    const dims = card?.dimensions || [];
+    let dIdx = card ? (card.defaultDimIdx || 0) : 0;
+    let zoom = false;
+
+    const chartHost = h('div.ores-drawer-chart');
+    const infoHost = h('div.ores-drawer-info');
+    const modObj = s.modById.get(ore.mod);
+    const blocksList = buildBlocksList(ore);
 
     const drawParts = () => {
       const dim = dims[dIdx] || dims[0];
       const zoomable = dim ? canZoom(dim) : false;
-      const otherDims = (ore.dims || []).filter((did) => did !== (opts.preferredDim || '') && dimsMap[did]);
+      const otherDims = (ore.dims || []).filter((did) => dimsMap[did]);
 
       if (dim) {
         const tabRow = (dims.length > 1 || zoomable)
@@ -702,12 +979,10 @@ export function render(el, _p, s) {
 
         mount(chartHost,
           tabRow,
-          !opts.inline || (opts.preferredDim && dim.dimId !== opts.preferredDim)
-            ? h('div.soc-banner', null,
-              h(`span.soc-kind${profileKindCls(dim.profile?.kind)}`, null, dim.profile?.kindUk || 'вимір'),
-              h('span.soc-summary', null, dim.profile?.summary || ''))
-            : null,
-          buildHorizontalStage(dim, zoomable && zoom, { markY: opts.markY }),
+          h('div.soc-banner', null,
+            h(`span.soc-kind${profileKindCls(dim.profile?.kind)}`, null, dim.profile?.kindUk || 'вимір'),
+            h('span.soc-summary', null, dim.profile?.summary || '')),
+          buildVerticalStage(dim, zoomable && zoom, { markY }),
           dim.profile?.note ? h('div.soc-note', null, `ℹ ${dim.profile.note}`) : null);
       }
 
@@ -715,7 +990,7 @@ export function render(el, _p, s) {
       mount(infoHost,
         h('div.ores-drawer-head', null,
           h('div.ores-drawer-title-wrap', null,
-            oreIconEl(iconCache.get(ore.id) || null, opts.inline ? 'md' : 'lg'),
+            oreIconEl(iconCache.get(ore.id) || null, 'lg'),
             h('div', null,
               h('div.ores-drawer-name', null, ore.name),
               ore.en && ore.en !== ore.name ? h('div.small.muted', null, ore.en) : null,
@@ -723,8 +998,7 @@ export function render(el, _p, s) {
                 h('span.ores-pill.is-kind', null, kindIconSvg(ore.kind), KIND_META[ore.kind]?.label || ore.kind),
                 h('span.ores-pill.is-mod', null, createModMiniIcon(s, ore.mod, ore.blocks), ore.mod_name || ore.mod)))),
           h('div.ores-drawer-actions', null,
-            modObj ? h('a.btn.small.primary', { href: `#/mod/${modObj.id}` }, `${modObj.name} →`) : null,
-            opts.onClose ? h('button.btn.small', { type: 'button', title: 'Згорнути', onclick: opts.onClose }, '✕') : null)),
+            modObj ? h('a.btn.small.primary', { href: `#/mod/${modObj.id}` }, `${modObj.name} →`) : null)),
         h('div.ores-drawer-sec', null,
           h('div.ores-drawer-sec-title', null, `Спавн · ${dim?.name || ''}`),
           spawnBlock),
@@ -733,7 +1007,7 @@ export function render(el, _p, s) {
           blocksList,
           ore.tag ? h('div.small.muted.ores-tag-row', null, 'Тег: ', h('code', null, `#${ore.tag}`)) : null),
         otherDims.length ? h('div.ores-drawer-others', null,
-          h('span.small.muted', null, opts.inline ? 'Також є у вимірах:' : 'Відкрити на карті виміру:'),
+          h('span.small.muted', null, 'Відкрити в шахті виміру:'),
           ...otherDims.map((did) => h('button.ores-pill.is-dim', {
             type: 'button',
             onclick: () => {
@@ -745,274 +1019,22 @@ export function render(el, _p, s) {
     };
 
     drawParts();
-    return h(`div.ores-inline-drawer${opts.inline ? '' : '.is-standalone'}`, null, chartHost, infoHost);
+    return h('div.ores-inline-drawer.is-standalone', null, chartHost, infoHost);
   };
 
-  // ============================================================================
-  // РЕЖИМ A: КОНКРЕТНИЙ ВИМІР (100% ширини, без дубля списку зліва, inline-акордеон)
-  // ============================================================================
-  const renderDimensionMode = (/** @type {string} */ dimId) => {
-    const dm = dimsMap[dimId];
-    if (!dm) { state.dim = ''; drawAll(); return; }
-    const prof = dm.profile;
-    const strataTopDown = [...(prof?.strata || [])].sort((a, b) => b.y_max - a.y_max);
-    const scopeTotal = ores.filter((o) => (o.dims || []).includes(dimId)).length;
-
-    const searchInp = /** @type {HTMLInputElement} */ (h('input.ores-search.ores-tb-search', {
-      type: 'search',
-      value: state.q,
-      placeholder: 'Пошук руди, породи або висоти Y (напр. 15)…',
-      'aria-label': 'Пошук руд у вимірі або висоти Y',
-      oninput: debounce((/** @type {Event} */ e) => {
-        state.q = /** @type {HTMLInputElement} */ (e.target).value;
-        drawDimMapBody(false);
-      }, 110),
-    }));
-    const kindDd = createIconDropdown({
-      ariaLabel: 'Тип руди',
-      className: 'ores-tb-sel',
-      onChange: (val) => { state.kind = val; drawDimMapBody(false); },
-    });
-    const modDd = createIconDropdown({
-      ariaLabel: 'Мод',
-      className: 'ores-tb-sel',
-      onChange: (val) => { state.mod = val; drawDimMapBody(false); },
-    });
-    const sortDd = createIconDropdown({
-      ariaLabel: 'Сортування',
-      className: 'ores-tb-sel',
-      onChange: (val) => { state.sort = val; drawDimMapBody(false); },
-    });
-    sortDd.setOptions([
-      { value: 'depth', label: 'За глибиною Y', icon: () => h('span.ores-dd-ico', null, kindIconSvg('sort_depth')) },
-      { value: 'name', label: 'За назвою А–Я', icon: () => h('span.ores-dd-ico', null, kindIconSvg('sort_name')) },
-    ], state.sort === 'name' ? 'name' : 'depth');
-
-    const statusWrap = h('div.ores-tb-status');
-    const strataStrip = strataTopDown.length
-      ? h('div.ores-strata-grid', null, strataTopDown.map((st) => {
-        const ic = st.block ? itemIconUrl(s, st.block) : null;
-        return h('div.ores-stratum', null,
-          h(`span.ores-stratum-swatch.soc-st-${st.role || 'stone'}`),
-          ic ? h('img.ores-stratum-ic', { src: ic, alt: '', width: 16, height: 16, loading: 'lazy' }) : null,
-          h('span.ores-stratum-lbl', null, st.label),
-          h('span.ores-stratum-y', null, st.y_min === st.y_max ? `Y ${st.y_min}` : `Y ${st.y_min}..${st.y_max}`));
-      }))
-      : null;
-
-    const heroCard = h('div.card.ores-dim-hero', null,
-      h('div.ores-dim-hero-row', null,
-        h('div.ores-dim-title-box', null,
-          h('h1', null, dm.name),
-          prof ? h(`span.soc-kind${profileKindCls(prof.kind)}`, null, prof.kind_uk) : null,
-          h('span.ores-pill', null, `Y ${dm.y_min}..${dm.y_max}`),
-          h('span.ores-pill', null, oreWord(scopeTotal))),
-        h('div.ores-dim-toolbar', null, searchInp, kindDd.el, modDd.el, sortDd.el, statusWrap)),
-      h('div.ores-dim-meta-row', null,
-        prof?.summary ? h('span.ores-dim-summary', null, prof.summary) : null,
-        prof?.note ? h('span.small.muted', null, `· ℹ ${prof.note}`) : null),
-      strataStrip);
-
-    const mapHeadHost = h('div.ores-map-head');
-    const mapScrollHost = h('div.ores-map-scroll');
-    mapScrollHost.addEventListener('scroll', () => {
-      state.dimScroll[dimId] = mapScrollHost.scrollTop;
-      persistScrollDebounced();
-    }, { passive: true });
-
-    const mapShell = h('div.ores-map-shell', null, mapHeadHost, mapScrollHost);
-    mount(bodyHost, heroCard, mapShell);
-
-    /** Оновлює лінійку осі Y та перелік руд у скрол-області; вміє відновлювати scrollTop. */
-    const drawDimMapBody = (restoreScroll = true) => {
-      const prevScroll = restoreScroll ? (state.dimScroll[dimId] || 0) : mapScrollHost.scrollTop;
-      persistState();
-      fillFilterDropdowns(kindDd, modDd, dimId);
-      const filtered = getFilteredOres(dimId);
+  const renderAllDimsMode = () => {
+    const getFilteredAll = () => {
       const yVal = parseYFilter(state.q);
-      const hasFilter = Boolean(state.q.trim() || state.kind || state.mod);
-
-      mount(statusWrap,
-        hasFilter ? h('span.small.muted', null, yVal != null ? `Y = ${yVal}: ${filtered.length}` : `${filtered.length} із ${scopeTotal}`) : null,
-        hasFilter ? h('button.ores-clear-btn', {
-          type: 'button',
-          onclick: () => { state.q = ''; state.kind = ''; state.mod = ''; searchInp.value = ''; drawDimMapBody(false); },
-        }, 'Скинути') : null);
-
-      const dimCard = buildDimensionChartCard(dimId, filtered, meta);
-      const yMin = dimCard ? dimCard.yMin : dm.y_min;
-      const yMax = dimCard ? dimCard.yMax : dm.y_max;
-      const span = Math.max(1, yMax - yMin);
-      const xOf = (/** @type {number} */ y) => ((Math.max(yMin, Math.min(yMax, y)) - yMin) / span) * MAP_BAR_W;
-      const nProf = dimCard?.profile || { strata: [], landmarks: [] };
-      const lms = nProf.landmarks || [];
-      const markY = yVal != null && yVal >= yMin && yVal <= yMax ? yVal : null;
-
-      // 1) Фіксована лінійка осі Y і легенда орієнтирів (над скрол-списком)
-      const axKids = [];
-      for (const st of nProf.strata || []) {
-        const x1 = xOf(st.yMin);
-        axKids.push(svgEl('rect', { class: `soc-st-${st.role || 'stone'}`, x: x1.toFixed(1), y: 14, width: Math.max(1.5, xOf(st.yMax) - x1).toFixed(1), height: 9 },
-          svgEl('title', {}, `${st.label} (Y ${st.yMin}..${st.yMax})`)));
-      }
-      axKids.push(svgEl('rect', { class: 'soc-frame', x: 0, y: 14, width: MAP_BAR_W, height: 9, rx: 2 }));
-      for (const l of lms) {
-        const cls = lmCls(l, nProf);
-        if (cls) {
-          const lx = xOf(l.y);
-          axKids.push(svgEl('line', { class: `soc-lm-line${cls}`, x1: lx.toFixed(1), y1: 12, x2: lx.toFixed(1), y2: 25 }));
-        }
-      }
-      /** @type {number[]} */
-      const chosenAx = [yMin, yMax];
-      for (const l of lms) {
-        const x = xOf(l.y);
-        if (chosenAx.every((ey) => Math.abs(xOf(ey) - x) >= 38)) chosenAx.push(l.y);
-      }
-      const stepAx = span > 300 ? 64 : span > 160 ? 32 : 16;
-      for (let y = Math.ceil(yMin / stepAx) * stepAx; y < yMax; y += stepAx) {
-        const x = xOf(y);
-        if (chosenAx.every((ey) => Math.abs(xOf(ey) - x) >= 42)) chosenAx.push(y);
-      }
-      for (const ty of chosenAx.sort((a, b) => a - b)) {
-        const x = xOf(ty);
-        axKids.push(svgEl('text', { class: 'soc-tick', x: x.toFixed(1), y: 10, 'text-anchor': x < 16 ? 'start' : x > MAP_BAR_W - 16 ? 'end' : 'middle' }, String(ty)));
-      }
-      if (markY != null) {
-        const mx = xOf(markY);
-        axKids.push(svgEl('line', { class: 'soc-player-line', x1: mx.toFixed(1), y1: 11, x2: mx.toFixed(1), y2: 27 }));
-      }
-
-      const legendItems = lms.map((/** @type {any} */ l) => ({ lm: l, cls: lmCls(l, nProf) })).filter((/** @type {any} */ x) => x.cls);
-      const legendEl = (legendItems.length || markY != null)
-        ? h('div.soc-dim-legend.ores-map-legend', null,
-          ...legendItems.map((/** @type {any} */ { lm, cls }) => h(`span.soc-dim-leg-item${cls.trim() ? `.${cls.trim()}` : ''}`, null,
-            h(`span.soc-dim-leg-dot${cls.trim() ? `.${cls.trim()}` : ''}`), `${lm.label} (${lm.y})`)),
-          markY != null ? h('span.soc-dim-leg-item.is-player', null, h('span.soc-dim-leg-dot.is-player'), `Фільтр Y ${markY}`) : null,
-          h('span.ores-map-hint', null, 'Клік по руді — розгорнути горизонтальний графік густини'))
-        : h('div.soc-dim-legend.ores-map-legend', null, h('span.ores-map-hint', null, 'Клік по руді — розгорнути горизонтальний графік густини'));
-
-      mount(mapHeadHost,
-        legendEl,
-        h('div.ores-map-ruler', null,
-          h('span.ores-map-head-col', null, 'Руда / мод'),
-          h('span.ores-map-bar', null, svgEl('svg', { viewBox: `0 0 ${MAP_BAR_W} 28`, 'aria-hidden': 'true' }, ...axKids)),
-          h('span.ores-map-head-y', null, 'Висота Y')));
-
-      // 2) Перелік руд (тільки він скролиться!) + плавне inline-розгортання на місці без перерендера списку
-      if (!dimCard || !dimCard.ores?.length) {
-        mount(mapScrollHost, h('div.empty', null, 'За поточними фільтрами в цьому вимірі руд не знайдено.'));
-        return;
-      }
-
-      const rows = state.sort === 'name'
-        ? [...dimCard.ores].sort((a, b) => a.name.localeCompare(b.name, 'uk'))
-        : dimCard.ores;
-
-      /** @type {Map<string, { itemEl: HTMLElement, btnEl: HTMLElement, slotEl: HTMLElement }>} */
-      const rowRefs = new Map();
-      let openOreId = state.dimExpanded[dimId] || '';
-      if (openOreId && !rows.some((r) => r.id === openOreId)) openOreId = '';
-
-      /** Вставляє або згортає inline-акордеон без знищення списку й без стрибків прокрутки. */
-      const toggleRow = (/** @type {string} */ oreId, scrollInto = false) => {
-        const nextId = openOreId === oreId ? '' : oreId;
-        if (openOreId && rowRefs.has(openOreId)) {
-          const prev = rowRefs.get(openOreId);
-          prev?.itemEl.classList.remove('is-open');
-          prev?.btnEl.setAttribute('aria-expanded', 'false');
-          if (prev?.slotEl) mount(prev.slotEl);
-        }
-        openOreId = nextId;
-        if (nextId) state.dimExpanded[dimId] = nextId;
-        else delete state.dimExpanded[dimId];
-        persistState();
-        if (nextId && rowRefs.has(nextId)) {
-          const cur = rowRefs.get(nextId);
-          const oreObj = oreById.get(nextId);
-          if (cur && oreObj) {
-            cur.itemEl.classList.add('is-open');
-            cur.btnEl.setAttribute('aria-expanded', 'true');
-            const drawer = buildOreDetailPanel(oreObj, {
-              preferredDim: dimId,
-              markY,
-              inline: true,
-              onClose: () => toggleRow(nextId, false),
-            });
-            mount(cur.slotEl, drawer);
-            if (scrollInto) {
-              requestAnimationFrame(() => cur.itemEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
-            }
-          }
-        }
-      };
-
-      const itemEls = rows.map((/** @type {any} */ o) => {
-        const bKids = [];
-        for (const lm of lms) {
-          const lx = xOf(lm.y);
-          bKids.push(svgEl('line', { class: `soc-lm-line${lmCls(lm, nProf)}`, x1: lx.toFixed(1), y1: 1, x2: lx.toFixed(1), y2: 21 }));
-        }
-        if (markY != null) {
-          const mx = xOf(markY);
-          bKids.push(svgEl('line', { class: 'soc-player-line', x1: mx.toFixed(1), y1: 0, x2: mx.toFixed(1), y2: 22 }));
-        }
-        for (const sp of o.spans || []) {
-          const x1 = xOf(sp.yMin);
-          const bw = Math.max(4, xOf(sp.yMax) - x1);
-          bKids.push(svgEl('rect', { class: 'soc-bar-span', x: x1.toFixed(1), y: 6.5, width: bw.toFixed(1), height: 9, rx: 2.5 }));
-        }
-        if (o.peakY != null) {
-          const px = xOf(o.peakY);
-          bKids.push(svgEl('polygon', { class: 'soc-bar-peak', points: `${px.toFixed(1)},3 ${(px + 4).toFixed(1)},11 ${px.toFixed(1)},19 ${(px - 4).toFixed(1)},11` }));
-        }
-        const yRangeTxt = o.surfaceOnly ? 'поверхня' : `Y ${o.yMin}..${o.yMax}`;
-        const slotEl = h('div.ores-inline-slot');
-        const btnEl = h('button.ores-map-row', {
-          type: 'button',
-          'aria-expanded': 'false',
-          onclick: () => toggleRow(o.id, true),
-        },
-        h('span.ores-map-name', null,
-          oreIconEl(iconCache.get(o.id) || null, 'sm'),
-          h('span.ores-map-name-box', null,
-            h('span.ores-map-title', null, o.name),
-            h('span.ores-map-mod', null, o.mod || ''))),
-        h('span.ores-map-bar', null, svgEl('svg', { viewBox: `0 0 ${MAP_BAR_W} 22`, 'aria-hidden': 'true' }, ...bKids)),
-        h('span.ores-map-y', null,
-          h('span', null, yRangeTxt),
-          h('span.ores-map-chev', { 'aria-hidden': 'true' }, '▾')));
-        const itemEl = h('div.ores-map-item', { 'data-ore-id': o.id }, btnEl, slotEl);
-        rowRefs.set(o.id, { itemEl, btnEl, slotEl });
-        return itemEl;
-      });
-
-      mount(mapScrollHost, itemEls);
-
-      // Якщо є збережена або передана з URL розгорнута руда — відкриваємо її
-      if (openOreId && rowRefs.has(openOreId)) {
-        const targetId = openOreId;
-        openOreId = '';
-        toggleRow(targetId, false);
-      }
-
-      // Відновлення точної позиції прокрутки (або показ рядка з URL згори, щоб було видно і заголовок, і графік)
-      requestAnimationFrame(() => {
-        if (prevScroll > 0) {
-          mapScrollHost.scrollTop = prevScroll;
-        } else if (openOreId && rowRefs.has(openOreId)) {
-          rowRefs.get(openOreId)?.itemEl.scrollIntoView({ block: 'start' });
-        }
-      });
+      const ql = yVal == null ? state.q.trim().toLowerCase() : '';
+      return ores.filter((o) => {
+        if (state.kind && o.kind !== state.kind) return false;
+        if (state.mod && o.mod !== state.mod) return false;
+        if (yVal != null) return spawnsAtY(o, yVal, '');
+        if (ql) return (searchCache.get(o.id) || '').includes(ql);
+        return true;
+      }).sort((a, b) => a.name.localeCompare(b.name, 'uk'));
     };
 
-    drawDimMapBody(true);
-  };
-
-  // ============================================================================
-  // РЕЖИМ B: «УСІ ВИМІРИ» (список 132 руд без обрізань зліва + 8 карток / графік справа)
-  // ============================================================================
-  const renderAllDimsMode = () => {
     const searchInp = /** @type {HTMLInputElement} */ (h('input.ores-search', {
       type: 'search',
       value: state.q,
@@ -1023,35 +1045,18 @@ export function render(el, _p, s) {
         drawAllPanels(true);
       }, 110),
     }));
-    const kindDd = createIconDropdown({
-      ariaLabel: 'Фільтр за типом руди',
-      onChange: (val) => { state.kind = val; drawAllPanels(true); },
-    });
-    const modDd = createIconDropdown({
-      ariaLabel: 'Фільтр за модом',
-      onChange: (val) => { state.mod = val; drawAllPanels(true); },
-    });
+    const kindDd = createIconDropdown({ ariaLabel: 'Фільтр за типом руди', onChange: (val) => { state.kind = val; drawAllPanels(true); } });
+    const modDd = createIconDropdown({ ariaLabel: 'Фільтр за модом', onChange: (val) => { state.mod = val; drawAllPanels(true); } });
     const filterNote = h('div.ores-filter-bar');
     const listHost = h('div.ores-list');
     const mainHost = h('section.ores-main');
 
-    listHost.addEventListener('scroll', () => {
-      state.allListScroll = listHost.scrollTop;
-      persistScrollDebounced();
-    }, { passive: true });
-    mainHost.addEventListener('scroll', () => {
-      if (!state.ore) {
-        state.overviewScroll = mainHost.scrollTop;
-        persistScrollDebounced();
-      }
-    }, { passive: true });
+    listHost.addEventListener('scroll', () => { state.allListScroll = listHost.scrollTop; persistScrollDebounced(); }, { passive: true });
+    mainHost.addEventListener('scroll', () => { if (!state.ore) { state.overviewScroll = mainHost.scrollTop; persistScrollDebounced(); } }, { passive: true });
 
-    const aside = h('aside.ores-aside', null,
-      searchInp,
-      h('div.ores-filters', null, kindDd.el, modDd.el),
-      filterNote,
-      listHost);
-    mount(bodyHost, h('div.ores-layout', null, aside, mainHost));
+    mount(bodyHost, h('div.ores-layout', null,
+      h('aside.ores-aside', null, searchInp, h('div.ores-filters', null, kindDd.el, modDd.el), filterNote, listHost),
+      mainHost));
 
     /** @type {Map<string, HTMLElement>} */
     const rowMap = new Map();
@@ -1066,13 +1071,11 @@ export function render(el, _p, s) {
             state.ore = '';
             persistState();
             rowMap.forEach((btn) => btn.classList.remove('on'));
-            drawMainOnly(getFilteredOres(''));
+            drawMainOnly(getFilteredAll());
             requestAnimationFrame(() => { mainHost.scrollTop = state.overviewScroll || 0; });
           },
         }, '← Огляд усіх 8 вимірів');
-        mount(mainHost,
-          h('div.ores-detail-nav', null, backBtn),
-          buildOreDetailPanel(activeOre, { preferredDim: null, markY: yVal, inline: false }));
+        mount(mainHost, h('div.ores-detail-nav', null, backBtn), buildStandaloneOrePanel(activeOre, yVal));
         mainHost.scrollTop = 0;
         return;
       }
@@ -1092,20 +1095,20 @@ export function render(el, _p, s) {
         h('div.ores-dcard-meta', null,
           h('span', null, `Y ${dm.y_min}..${dm.y_max}`),
           h('span', null, hasFilter ? `${inDim.length} із ${dm.ores} руд` : oreWord(dm.ores))),
-        buildMiniStrataSvg(prof, dm.y_min, dm.y_max),
+        buildMiniStrataSvg(prof, dm.y_min, dm.y_max, did),
         prof?.summary ? h('p.small.muted.ores-dcard-sum', null, prof.summary) : null,
         h('div.ores-dcard-icons', null,
           ...preview.map((o) => {
             const u = iconCache.get(o.id);
             return u ? h('img', { src: u, alt: o.name, title: o.name, width: 22, height: 22, loading: 'lazy' }) : null;
           }),
-          h('span.ores-dcard-go', null, 'Карта виміру →')));
+          h('span.ores-dcard-go', null, 'Розріз виміру →')));
       });
 
       mount(mainHost,
         h('div.ores-head', null,
           h('h1', null, 'Атлас руд і вимірів ATM11'),
-          h('p.muted', null, 'Оберіть вимір для повної карти висот на всю ширину екрана або клікніть будь-яку руду в списку зліва для горизонтального графіка густини. У пошуку можна вводити висоту числом (напр. «-58»).'),
+          h('p.muted', null, 'Оберіть вимір, щоб відкрити вертикальний геологічний розріз у стилі Terraria зі сканером глибини Y та порівнянням 2–3 руд, або клікніть будь-яку руду в списку зліва.'),
           h('div.ores-stats', null,
             h('span.ores-stat', null, h('b', null, String(ores.length)), ' активних руд'),
             h('span.ores-stat', null, h('b', null, String(meta.active_blocks || 0)), ' блоків'),
@@ -1113,7 +1116,7 @@ export function render(el, _p, s) {
             h('span.ores-stat', null, h('b', null, String(specials.length)), ' особливих джерел'),
             h('span.ores-stat', null, h('b', null, String(disabled.length)), ' вимкнено в ATM11')),
           meta.overworld_clones_note ? h('p.small.muted', { style: { margin: '6px 0 0' } }, `ℹ ${meta.overworld_clones_note}`) : null),
-        yVal != null ? h('div.ores-y-banner', null, `Пошук за висотою `, h('strong', null, `Y = ${yVal}`), `: знайдено ${oreWord(filtered.length)} у списку зліва.`) : null,
+        yVal != null ? h('div.ores-y-banner', null, 'Пошук за висотою ', h('strong', null, `Y = ${yVal}`), `: знайдено ${oreWord(filtered.length)} у списку зліва.`) : null,
         h('div.ores-dim-grid', null, dimCards));
 
       requestAnimationFrame(() => { mainHost.scrollTop = state.overviewScroll || 0; });
@@ -1123,7 +1126,7 @@ export function render(el, _p, s) {
       const keepListScroll = listHost.scrollTop || state.allListScroll || 0;
       persistState();
       fillFilterDropdowns(kindDd, modDd, '');
-      const filtered = getFilteredOres('');
+      const filtered = getFilteredAll();
       const yVal = parseYFilter(state.q);
       const hasFilter = Boolean(state.q.trim() || state.kind || state.mod);
 
@@ -1141,7 +1144,6 @@ export function render(el, _p, s) {
             const btn = h(`button.ores-row${state.ore === o.id ? '.on' : ''}`, {
               type: 'button',
               onclick: () => {
-                // НЕ перемальовуємо лівий список — позиція скролу лишається на місці!
                 const prev = state.ore ? rowMap.get(state.ore) : null;
                 prev?.classList.remove('on');
                 state.ore = state.ore === o.id ? '' : o.id;
@@ -1174,7 +1176,7 @@ export function render(el, _p, s) {
   };
 
   // ============================================================================
-  // ВКЛАДКИ «ОСОБЛИВІ ДЖЕРЕЛА» ТА «ВИМКНЕНО В ATM11» (фіксована шапка + власний скрол)
+  // ВКЛАДКИ «ОСОБЛИВІ ДЖЕРЕЛА» ТА «ВИМКНЕНО В ATM11»
   // ============================================================================
   const renderSpecialTab = () => {
     persistState();
@@ -1280,7 +1282,9 @@ export function render(el, _p, s) {
   };
 
   const drawAll = () => {
-    closeActiveDd?.();
+    closeActiveDropdown();
+    cleanupDimListeners?.();
+    cleanupDimListeners = null;
     drawDimBar();
     if (state.tab === 'special') renderSpecialTab();
     else if (state.tab === 'disabled') renderDisabledTab();

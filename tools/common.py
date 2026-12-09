@@ -113,3 +113,16 @@ def ore_icon_ids(ores_data=None):
             if ok(b):
                 ids.add(b)
     return ids
+
+
+def strata_block_ids(ores_data=None):
+    """G10: унікальні ID блоків порід шарів (meta.dims.*.profile.strata[].block) для плоских 16×16 текстур docs/img/strata/ — ОДНЕ правило для extract_icons.py, build_data.py і check_ores.py."""
+    d = ores_data if isinstance(ores_data, dict) else (jload(os.path.join(RAW, 'ores_auto.json'), {}) or {})
+    ids = set()
+    ok = lambda x: isinstance(x, str) and RX_ITEM_ID.match(x)
+    for dm in ((d.get('meta') or {}).get('dims') or {}).values():
+        for st in ((dm.get('profile') or {}).get('strata') or []):
+            b = st.get('block')
+            if ok(b):
+                ids.add(b)
+    return ids

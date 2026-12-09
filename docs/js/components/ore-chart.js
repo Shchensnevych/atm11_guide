@@ -5,6 +5,9 @@
 //   2) на сторінках модів #/mod/<id> у блоці «⛏️ Руди й висоти генерації».
 
 import { h, mount } from '../core/dom.js';
+import { buildStrataVisuals, buildTexturedMiniStrata, registerStrataMeta } from './ore-strata.js';
+
+export { registerStrataMeta };
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const CURVE_SAMPLES = 72;
@@ -165,8 +168,8 @@ function normalizeProfile(dimId, dimMeta) {
     summary: p.summary || `${info.name || dimId} · Y ${yMin}..${yMax}`,
     note: p.note || null,
     strata: Array.isArray(p.strata) && p.strata.length
-      ? p.strata.map((/** @type {any} */ s) => ({ yMin: s.y_min, yMax: s.y_max, role: s.role || 'stone', label: s.label || '' }))
-      : [{ yMin, yMax, role: 'stone', label: info.name || dimId }],
+      ? p.strata.map((/** @type {any} */ s) => ({ yMin: s.y_min, yMax: s.y_max, role: s.role || 'stone', label: s.label || '', block: s.block || '' }))
+      : [{ yMin, yMax, role: 'stone', label: info.name || dimId, block: '' }],
     landmarks: Array.isArray(p.landmarks)
       ? p.landmarks.map((/** @type {any} */ l) => ({ y: l.y, label: l.label || '', kind: l.kind || 'transition' }))
       : [],
@@ -470,6 +473,7 @@ export function renderSpawnSummaryBlock(summary, opts = {}) {
  * @param {OreEntry} ore @param {OresData['meta']} oresMeta @param {{ preferredDim?: string | null }} [opts] */
 export function buildOreChartCard(ore, oresMeta, opts = {}) {
   if (!ore || !Array.isArray(ore.spawns) || !ore.spawns.length) return null;
+  registerStrataMeta(oresMeta);
   const dimsMeta = oresMeta?.dims || {};
   const spLabels = oresMeta?.special_labels || {};
   /** @type {Map<string, OreSpawn[]>} */
@@ -513,6 +517,7 @@ export function buildOreChartCard(ore, oresMeta, opts = {}) {
 /** Будує горизонтальну картку всіх руд (або руд одного мода) в межах виміру.
  * @param {string} dimId @param {OreEntry[]} oresList @param {OresData['meta']} oresMeta @param {{ title?: string }} [opts] */
 export function buildDimensionChartCard(dimId, oresList, oresMeta, opts = {}) {
+  registerStrataMeta(oresMeta);
   const dimsMeta = oresMeta?.dims || {};
   const spLabels = oresMeta?.special_labels || {};
   const dMeta = dimsMeta[dimId];
@@ -580,7 +585,7 @@ function lmCls(lm, prof) {
 }
 
 /** @param {any[]} pts @param {number} y */
-function densityAt(pts, y) {
+export function densityAt(pts, y) {
   if (!Array.isArray(pts) || !pts.length || y < pts[0].y || y > pts[pts.length - 1].y) return 0;
   for (let i = 0; i < pts.length; i++) {
     if (pts[i].y === y) return pts[i].v;
@@ -640,18 +645,19 @@ function wrapSvgLabel(label, yVal, maxPx, fontPx = 9.5) {
   return [label, `(${yVal})`];
 }
 
-/** Будує вертикальне інтерактивне полотно для однієї руди в одному вимірі. @param {any} dim @param {boolean} zoom */
-function buildVerticalStage(dim, zoom) {
-  const W = 472;
-  const H = 240;
+/** Будує вертикальне інтерактивне полотно для однієї руди в одному вимірі з реальними текстурами порід (G10).
+ * @param {any} dim @param {boolean} zoom @param {{ markY?: number | null }} [opts] */
+export function buildVerticalStage(dim, zoom, opts = {}) {
+  const W = 492;
+  const H = 276;
   const PAD_T = 15;
   const PAD_B = 17;
   const AXIS_X = 35;
   const COL_X = 39;
-  const COL_W = 20;
-  const PLOT_L = 63;
-  const PLOT_R = 294;
-  const LBL_X = 301;
+  const COL_W = 22;
+  const PLOT_L = 65;
+  const PLOT_R = 308;
+  const LBL_X = 315;
   const LBL_MAX_W = W - LBL_X - 4;
   const PLOT_W = PLOT_R - PLOT_L;
   const PLOT_H = H - PAD_T - PAD_B;
@@ -671,20 +677,27 @@ function buildVerticalStage(dim, zoom) {
   const spanY = Math.max(1, vMax - vMin);
   const yToPx = (/** @type {number} */ y) => PAD_T + ((vMax - y) / spanY) * PLOT_H;
 
-  const kids = [];
-  for (const st of dim.profile?.strata || []) {
-    const lo = Math.max(vMin, st.yMin);
-    const hi = Math.min(vMax, st.yMax);
-    if (lo > hi) continue;
-    const y1 = yToPx(hi);
-    const hPx = Math.max(1.5, yToPx(lo) - y1);
-    const role = st.role || 'stone';
-    kids.push(svgEl('rect', { class: `soc-st-${role}`, x: COL_X, y: y1.toFixed(1), width: COL_W, height: hPx.toFixed(1) },
-      svgEl('title', {}, `${st.label} (Y ${st.yMin}..${st.yMax})`)));
-    kids.push(svgEl('rect', { class: `soc-band-${role}`, x: PLOT_L, y: y1.toFixed(1), width: PLOT_W, height: hPx.toFixed(1) }));
-  }
-  kids.push(svgEl('rect', { class: 'soc-frame', x: COL_X, y: PAD_T, width: COL_W, height: PLOT_H, rx: 2 }));
-  kids.push(svgEl('rect', { class: 'soc-frame', x: PLOT_L, y: PAD_T, width: PLOT_W, height: PLOT_H, rx: 3 }));
+  const strataVis = buildStrataVisuals({
+    dimId: dim.dimId || '',
+    strata: dim.profile?.strata || [],
+    dimYMin: dim.yMin,
+    vMin,
+    vMax,
+    yToPx,
+    padT: PAD_T,
+    plotH: PLOT_H,
+    coreX: COL_X,
+    coreW: COL_W,
+    plotL: PLOT_L,
+    plotW: PLOT_W,
+    tileSize: 24,
+    showTags: true,
+    minTagH: 30,
+  });
+
+  const kids = [strataVis.defs, strataVis.bgCore, strataVis.bgPlot];
+  kids.push(svgEl('rect', { class: 'soc-frame', x: COL_X, y: PAD_T, width: COL_W, height: PLOT_H, rx: 2.5 }));
+  kids.push(svgEl('rect', { class: 'soc-frame', x: PLOT_L, y: PAD_T, width: PLOT_W, height: PLOT_H, rx: 3.5 }));
 
   // Опорні позначки осі Y зліва: межі vMax і vMin завжди мають пріоритет
   const step = spanY > 300 ? 64 : spanY > 160 ? 32 : spanY > 70 ? 16 : 8;
@@ -799,9 +812,14 @@ function buildVerticalStage(dim, zoom) {
     kids.push(svgEl('text', { class: 'soc-peak-txt', x: cx.toFixed(1), y: (tagY + 11).toFixed(1), 'text-anchor': 'middle' }, lbl));
   }
 
-  if (Number.isFinite(dim.playerY) && dim.playerY >= vMin && dim.playerY <= vMax) {
-    const py = yToPx(dim.playerY);
-    const txt = `Ти Y ${dim.playerY}`;
+  const guideY = Number.isFinite(dim.playerY) && dim.playerY >= vMin && dim.playerY <= vMax
+    ? { y: dim.playerY, txt: `Ти Y ${dim.playerY}` }
+    : (Number.isFinite(opts.markY) && /** @type {number} */ (opts.markY) >= vMin && /** @type {number} */ (opts.markY) <= vMax
+      ? { y: /** @type {number} */ (opts.markY), txt: `Фільтр Y ${opts.markY}` }
+      : null);
+  if (guideY) {
+    const py = yToPx(guideY.y);
+    const txt = guideY.txt;
     const pW = Math.max(48, txt.length * 6.2 + 12);
     const pH = 15;
     const pY = Math.max(PAD_T + 3, Math.min(H - PAD_B - pH - 3, py - pH / 2));
@@ -1079,28 +1097,20 @@ export function buildHorizontalStage(dim, zoom, opts = {}) {
   return h('div.soc-stage', null, svg, h('div.soc-readout', null, roY, roMid, roPct));
 }
 
-/** Міні-смуга шарів порід виміру (горизонтальне прев'ю для карток огляду вимірів в Атласі руд).
- * @param {OreDimProfile | undefined} rawProfile @param {number} yMin @param {number} yMax */
-export function buildMiniStrataSvg(rawProfile, yMin, yMax) {
-  const prof = normalizeProfile('', { y_min: yMin, y_max: yMax, profile: rawProfile });
-  const span = Math.max(1, prof.yMax - prof.yMin);
-  const W = 220;
-  const xOf = (/** @type {number} */ y) => ((Math.max(prof.yMin, Math.min(prof.yMax, y)) - prof.yMin) / span) * W;
-  const kids = [];
-  for (const s of prof.strata || []) {
-    const x1 = xOf(s.yMin);
-    kids.push(svgEl('rect', { class: `soc-st-${s.role || 'stone'}`, x: x1.toFixed(1), y: 2, width: Math.max(1.5, xOf(s.yMax) - x1).toFixed(1), height: 10 },
-      svgEl('title', {}, `${s.label} (Y ${s.yMin}..${s.yMax})`)));
-  }
-  kids.push(svgEl('rect', { class: 'soc-frame', x: 0, y: 2, width: W, height: 10, rx: 2 }));
+/** Міні-смуга шарів порід виміру з реальними піксельними текстурами (для карток огляду вимірів в Атласі руд, G10).
+ * @param {OreDimProfile | undefined} rawProfile @param {number} yMin @param {number} yMax @param {string} [dimId] */
+export function buildMiniStrataSvg(rawProfile, yMin, yMax, dimId = '') {
+  const prof = normalizeProfile(dimId, { y_min: yMin, y_max: yMax, profile: rawProfile });
+  const { defs, barG, W, H, xOf } = buildTexturedMiniStrata(prof, dimId);
+  const kids = [defs, barG, svgEl('rect', { class: 'soc-frame', x: 0, y: 2, width: W, height: 12, rx: 2.5 })];
   for (const l of prof.landmarks || []) {
     const cls = lmCls(l, prof);
     if (cls) {
       const lx = xOf(l.y);
-      kids.push(svgEl('line', { class: `soc-lm-line${cls}`, x1: lx.toFixed(1), y1: 0, x2: lx.toFixed(1), y2: 14 }));
+      kids.push(svgEl('line', { class: `soc-lm-line${cls}`, x1: lx.toFixed(1), y1: 0, x2: lx.toFixed(1), y2: H }));
     }
   }
-  return svgEl('svg', { class: 'soc-mini-strata', viewBox: `0 0 ${W} 14`, 'aria-hidden': 'true' }, ...kids);
+  return svgEl('svg', { class: 'soc-mini-strata', viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' }, ...kids);
 }
 
 /** Інтерактивний акордеон графіків висот (1..N карток руд або огляду виміру).
@@ -1194,7 +1204,7 @@ export function oreChartAccordion(cards, opts = {}) {
             h('span.soc-summary', null, dim.profile?.summary || '')));
           nodes.push(opts.orientation === 'horizontal'
             ? buildHorizontalStage(dim, zoomable && st.zoom, { markY: opts.markY })
-            : buildVerticalStage(dim, zoomable && st.zoom));
+            : buildVerticalStage(dim, zoomable && st.zoom, { markY: opts.markY }));
           if (!opts.hideSpawns) {
             if (dim.spawnSummary) {
               const spBlock = renderSpawnSummaryBlock(dim.spawnSummary, { compact: true });

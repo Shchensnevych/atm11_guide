@@ -2,7 +2,7 @@
 # Вихід: mods.json (усі моди: авто + ручне), enchantments.json (K19, build_enchantments.py), item_groups.json (K20, build_item_groups.py), search.json (build_search.py, G7), keys.json (build_keys.py), guide.json + notes/ + qicons.json (build_chapters.py), classes.json, stages.json, roadmap.json, branches.json, facts.json, meta.json; звіт — raw/build_report.txt
 import os, sys, glob, re, datetime, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import RAW, CONTENT, DATA, UA, jload, jsave, ore_icon_ids
+from common import RAW, CONTENT, DOCS, DATA, UA, jload, jsave, ore_icon_ids, strata_block_ids
 refs_of_ = lambda x: [x['ref']] if isinstance(x.get('ref'), str) else list(x.get('ref') or [])
 import build_keys, build_chapters, build_names, build_search, build_enchantments, build_item_groups, hashlib
 from human_src import Humanizer
@@ -219,6 +219,10 @@ def main():
     for i in sorted(icon_ids(road, branches, cur, lore) | ore_icon_ids(ores_raw)):
         if i in idb: items[i] = idb[i]
         else: warn(f'іконки {i} немає — запустіть tools/extract_icons.py')
+    for sb in sorted(strata_block_ids(ores_raw)):
+        ns, _, p = sb.partition(':')
+        if not os.path.isfile(os.path.join(DOCS, 'img', 'strata', ns, p + '.png')):
+            warn(f'текстури породи {sb} немає (docs/img/strata/{ns}/{p}.png) — запустіть tools/extract_icons.py --strata')
     # факти збірки (content/facts.json) — єдине джерело для #/assistant і ШІ-компаньйона
     facts = jload(os.path.join(CONTENT, 'facts.json'), {'facts': []})
     for f in facts['facts']:

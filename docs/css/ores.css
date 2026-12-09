@@ -1,6 +1,7 @@
-/* K44: Атлас руд і вимірів (#/ores — views/ores.js). Усі кольори — токени tokens.css; без перевизначень; світлі уточнення — light.css. */
+/* K44 → G10: Атлас руд і вимірів (#/ores — Варіант 1 · вертикальний геологічний розріз Terraria).
+   Усі кольори — токени tokens.css (без перевизначень); світлі уточнення — light.css. */
 
-/* На десктопі сторінка поводиться як фіксоване робоче вікно (як #/keys): скролиться лише перелік руд */
+/* На десктопі сторінка працює як фіксоване робоче вікно (як #/keys): скролиться лише список руд */
 @media (min-width: 981px) {
   body:has(.ores-view) {
     overflow: hidden;
@@ -13,14 +14,14 @@
   .view.ores-view {
     height: calc(100vh - var(--topbar-h));
     overflow: hidden;
-    padding: 12px 20px 14px;
+    padding: 10px 18px 12px;
   }
 }
 
 .ores-view {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
 }
 
 .ores-body {
@@ -28,7 +29,7 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
   overflow: hidden;
 }
 
@@ -38,27 +39,27 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 7px 10px;
+  gap: 5px;
+  padding: 6px 9px;
   border-radius: var(--radius);
   background: var(--panel);
   border: 1px solid var(--line);
 }
 
-.ores-dim-group { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.ores-dim-group { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
 .ores-dim-group.is-right { margin-left: auto; }
 
 .ores-dpill {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 9px;
+  padding: 4px 8px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--line);
   background: var(--bg-2);
   color: var(--text);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 0.79rem;
   font-weight: 550;
   cursor: pointer;
   white-space: nowrap;
@@ -70,7 +71,7 @@
   background: color-mix(in srgb, var(--accent) 16%, var(--bg-2));
   border-color: var(--accent);
   color: var(--accent);
-  font-weight: 650;
+  font-weight: 660;
 }
 
 .ores-dpill.is-extra { color: var(--muted); }
@@ -82,25 +83,25 @@
 }
 
 .ores-dcnt {
-  padding: 0 6px;
+  padding: 0 5px;
   border-radius: 999px;
   background: var(--panel);
   border: 1px solid var(--line);
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-family: var(--mono);
   font-weight: 600;
 }
 
 .ores-dpill.on .ores-dcnt { border-color: currentColor; color: currentColor; }
 
-/* Спільні поля вводу, селекти й іконки */
+/* Спільні поля вводу, портальні списки й іконки */
 .ores-search,
 .ores-sel {
   width: 100%;
   padding: 6px 9px;
   font: inherit;
-  font-size: 0.83rem;
+  font-size: 0.82rem;
   border-radius: var(--radius-sm);
   background: var(--bg-2);
   color: var(--text);
@@ -111,13 +112,12 @@
 .ores-search:focus,
 .ores-sel:focus { outline: none; border-color: var(--accent); }
 
-/* Кастомні випадаючі списки з піктограмами модів і типів руд (K44) */
 .ores-dd-btn {
   width: 100%;
   min-width: 0;
   padding: 5px 8px;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   border-radius: var(--radius-sm);
   background: var(--bg-2);
   color: var(--text);
@@ -189,21 +189,21 @@
 
 .ores-dd-cnt {
   flex-shrink: 0;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-family: var(--mono);
   color: var(--muted);
 }
 
 .ores-dd-chev {
   flex-shrink: 0;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   color: var(--muted);
   transition: transform 0.14s ease;
 }
 
 .ores-dd-btn.is-open .ores-dd-chev { transform: rotate(180deg); color: var(--accent); }
 
-/* Портальне випадаюче меню (поверх усіх панелей, без обрізання overflow) */
+/* Портальне випадаюче меню (поверх усіх панелей) */
 .ores-dd-menu {
   position: fixed;
   z-index: 420;
@@ -226,7 +226,7 @@
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: 0.83rem;
+  font-size: 0.82rem;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -236,9 +236,7 @@
 }
 
 .ores-dd-opt.is-active,
-.ores-dd-opt:hover {
-  background: var(--panel-hover);
-}
+.ores-dd-opt:hover { background: var(--panel-hover); }
 
 .ores-dd-opt.is-selected {
   background: color-mix(in srgb, var(--accent) 14%, var(--bg-2));
@@ -274,22 +272,24 @@
 }
 
 .ores-pill.is-kind .ores-dd-svg { width: 13px; height: 13px; color: currentColor; }
-.ores-pill.is-mod .ores-dd-ico { width: 15px; height: 15px; }
+.ores-pill.is-mod .ores-dd-ico,
 .ores-pill.is-mod .ores-mod-ic { width: 15px; height: 15px; }
 .ores-pill.is-mod .ores-dd-svg { width: 13px; height: 13px; }
 
 .ores-clear-btn {
-  padding: 4px 9px;
+  padding: 3px 9px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--line);
   background: var(--bg-2);
   color: var(--link);
   font: inherit;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
+  font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
 }
 .ores-clear-btn:hover { border-color: var(--link); }
+.ores-clear-btn.is-ic { display: inline-flex; align-items: center; gap: 4px; }
 
 .ore-ic {
   box-sizing: border-box;
@@ -302,7 +302,7 @@
   border: 1px solid var(--line);
 }
 .ore-ic img { display: block; object-fit: contain; image-rendering: pixelated; }
-.ore-ic.sm { width: 28px; height: 28px; padding: 2px; }
+.ore-ic.sm { width: 30px; height: 30px; padding: 2px; }
 .ore-ic.md { width: 38px; height: 38px; padding: 3px; border-radius: 8px; }
 .ore-ic.lg { width: 52px; height: 52px; padding: 5px; border-radius: 10px; }
 .ore-ic.is-fallback .feat { color: var(--accent); }
@@ -311,17 +311,18 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 9px;
+  padding: 2px 8px;
   border-radius: 999px;
   background: var(--bg-2);
   border: 1px solid var(--line);
   color: var(--muted);
   font: inherit;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 550;
   text-decoration: none;
   white-space: nowrap;
 }
+.ores-pill.is-mono { font-family: var(--mono); font-size: 0.72rem; font-weight: 600; }
 .ores-pill.is-kind {
   color: var(--accent);
   border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
@@ -333,95 +334,56 @@
 .ores-pill.is-link:hover { border-color: var(--link); text-decoration: none; }
 
 /* ============================================================================
-   РЕЖИМ A: КОНКРЕТНИЙ ВИМІР (100% ширини, закріплена шапка + скрол лише руд)
+   РЕЖИМ A (G10 ВАРІАНТ 1): 2 КОЛОНКИ — ШАХТА TERRARIA + ЖИВА ЛІНІЯ + СПИСОК РУД
    ============================================================================ */
-.ores-dim-hero {
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  padding: 11px 14px;
-}
-
-.ores-dim-hero-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.ores-dim-title-box {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.ores-dim-title-box h1 { margin: 0; font-size: 1.32rem; }
-
-.ores-dim-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  flex: 1 1 460px;
-  justify-content: flex-end;
-}
-
-.ores-tb-search { flex: 1 1 210px; max-width: 290px; }
-.ores-tb-sel { width: auto; flex: 0 1 auto; max-width: 205px; }
-.ores-dis-sel { flex: 0 1 220px; width: auto; }
-.ores-tb-status { display: inline-flex; align-items: center; gap: 6px; }
-
-.ores-dim-meta-row {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  flex-wrap: wrap;
-  font-size: 0.84rem;
-}
-
-.ores-dim-summary { color: var(--text); }
-
-.ores-strata-grid { display: flex; flex-wrap: wrap; gap: 5px; }
-.ores-stratum {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 7px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-2);
-  border: 1px solid var(--line);
-  font-size: 0.76rem;
-}
-
-.ores-stratum-swatch {
-  width: 9px;
-  height: 9px;
-  border-radius: 3px;
-  border: 1px solid var(--line-2);
-  flex-shrink: 0;
-}
-.ores-stratum-swatch.soc-st-bedrock { background: var(--muted); opacity: 0.75; }
-.ores-stratum-swatch.soc-st-void { background: var(--x-held); opacity: 0.65; }
-.ores-stratum-swatch.soc-st-end_stone { background: var(--accent); opacity: 0.65; }
-.ores-stratum-swatch.soc-st-netherrack { background: var(--bad); opacity: 0.65; }
-.ores-stratum-swatch.soc-st-deep_rock { background: var(--muted); opacity: 0.55; }
-.ores-stratum-swatch.soc-st-stone { background: var(--line-2); opacity: 0.7; }
-.ores-stratum-swatch.soc-st-lava { background: var(--warn); opacity: 0.8; }
-.ores-stratum-swatch.soc-st-water { background: var(--link); opacity: 0.7; }
-.ores-stratum-swatch.soc-st-surface { background: var(--ok); opacity: 0.65; }
-.ores-stratum-swatch.soc-st-sky { background: var(--link); opacity: 0.35; }
-
-.ores-stratum-ic { width: 16px; height: 16px; image-rendering: pixelated; flex-shrink: 0; }
-.ores-stratum-lbl { color: var(--text); }
-.ores-stratum-y { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
-
-/* Оболонка карти виміру: закріплена лінійка осі Y зверху + скрол-контейнер рядків знизу */
-.ores-map-shell {
+.ores-split {
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(440px, 47.5%) minmax(0, 1fr);
+  gap: 20px;
+  overflow: hidden;
+}
+
+/* Жива SVG-лінія виноска поверх двох колонок (як linkLine на #/keys) */
+svg.ores-link-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 15;
+  overflow: visible;
+}
+.ores-link-glow {
+  fill: none;
+  stroke: var(--lk-c, var(--accent));
+  stroke-width: 6;
+  stroke-opacity: 0.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ores-link-path {
+  fill: none;
+  stroke: var(--lk-c, var(--accent));
+  stroke-width: 2.2;
+  stroke-opacity: 0.92;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ores-link-path.is-preview { stroke-dasharray: 5 4; }
+.ores-link-dot {
+  fill: var(--lk-c, var(--accent));
+  stroke: var(--panel);
+  stroke-width: 1.8;
+}
+
+/* Ліва колонка: вертикальна шахта Terraria */
+.ores-shaft-panel {
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   border-radius: var(--radius);
@@ -430,174 +392,455 @@
   overflow: hidden;
 }
 
-.ores-map-head {
+.ores-shaft-head {
   flex-shrink: 0;
-  padding: 8px 18px 7px 12px;
+  padding: 9px 12px 8px;
   background: var(--bg-2);
   border-bottom: 1px solid var(--line);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
-.ores-map-legend { align-items: center; }
-.ores-map-hint { margin-left: auto; font-size: 0.74rem; color: var(--muted); }
-
-.ores-map-ruler {
-  padding: 0 8px;
-  border: 1px solid transparent;
-}
-
-.ores-map-ruler,
-.ores-map-row {
-  display: grid;
-  grid-template-columns: 276px minmax(0, 1fr) 114px;
+.ores-shaft-top {
+  display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-.ores-map-head-col { font-size: 0.76rem; font-weight: 650; color: var(--muted); padding-left: 4px; }
-.ores-map-head-y { font-size: 0.76rem; font-weight: 650; color: var(--muted); text-align: right; padding-right: 18px; }
+.ores-shaft-title-box {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
 
-.ores-map-scroll {
+.ores-shaft-title-box h1 {
+  margin: 0;
+  font-size: 1.14rem;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.ores-shaft-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ores-tool-btn {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+.ores-tool-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--panel-2); }
+.ores-tool-btn.is-active {
+  border-color: var(--link);
+  color: var(--link);
+  background: color-mix(in srgb, var(--link) 14%, var(--panel));
+}
+.ores-tool-btn:disabled { opacity: 0.42; cursor: default; }
+
+.ores-shaft-sub {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+  font-size: 0.76rem;
+  color: var(--muted);
+  min-height: 22px;
+}
+
+.ores-shaft-note {
+  font-size: 0.73rem;
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+/* Чипи порівняння закріплених руд (до 3) */
+.ores-cmp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px 2px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cc) 14%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--cc) 55%, var(--line));
+  color: var(--text);
+  font-size: 0.74rem;
+  font-weight: 600;
+  max-width: 100%;
+}
+.ores-cmp-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cc); flex-shrink: 0; }
+.ores-cmp-ic { width: 15px; height: 15px; image-rendering: pixelated; flex-shrink: 0; }
+.ores-cmp-pk { font-family: var(--mono); font-size: 0.7rem; color: var(--cc); }
+.ores-cmp-more { display: inline-flex; align-items: center; gap: 3px; opacity: 0.8; }
+.ores-cmp-x {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.76rem;
+  padding: 0 2px;
+  line-height: 1;
+}
+.ores-cmp-x:hover { color: var(--bad); }
+
+/* Полотно вертикального розрізу SVG */
+.ores-shaft-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  padding: 6px 6px 4px 4px;
+  background: var(--bg-2);
+  overflow: hidden;
+}
+
+.ores-shaft-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  touch-action: none;
+}
+
+.sh-frame { stroke: var(--line-2); stroke-width: 1.1; fill: none; }
+.sh-grid { stroke: var(--line); stroke-opacity: 0.45; stroke-width: 0.8; stroke-dasharray: 2 3; }
+.sh-tick { fill: var(--muted); font-family: var(--mono); font-size: 10px; font-weight: 600; }
+.sh-tick.is-bound { fill: var(--text); font-weight: 700; }
+
+.sh-lm-line { stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 3 3; stroke-opacity: 0.85; }
+.sh-lm-line.is-fluid { stroke: var(--link); }
+.sh-lm-line.is-lava { stroke: var(--warn); stroke-width: 1.4; stroke-dasharray: 4 2; }
+.sh-lm-line.is-surface { stroke: var(--ok); stroke-width: 1.3; }
+.sh-lm-line.is-ceiling { stroke: var(--bad); stroke-dasharray: none; stroke-width: 1.6; }
+.sh-lm-line.is-void { stroke: var(--x-held); stroke-width: 1.3; }
+.sh-lm-leader { stroke: var(--line-2); stroke-width: 0.85; fill: none; stroke-opacity: 0.72; }
+
+.sh-lm-lbl { fill: var(--text); fill-opacity: 0.88; font-size: 9.6px; font-weight: 560; }
+.sh-lm-lbl.is-fluid { fill: var(--link); fill-opacity: 1; font-weight: 650; }
+.sh-lm-lbl.is-lava { fill: var(--warn); fill-opacity: 1; font-weight: 650; }
+.sh-lm-lbl.is-surface { fill: var(--ok); fill-opacity: 1; font-weight: 650; }
+.sh-lm-lbl.is-ceiling { fill: var(--bad); fill-opacity: 1; font-weight: 650; }
+.sh-lm-lbl.is-void { fill: var(--x-held); fill-opacity: 1; font-weight: 650; }
+
+.sh-wealth-fill { fill: var(--ore-wealth-fill); }
+.sh-wealth-stroke { fill: none; stroke: var(--ore-wealth-stroke); stroke-width: 1.2; stroke-dasharray: 3 2; }
+
+.sh-curve-fill { fill: var(--cc, var(--accent)); fill-opacity: 0.30; }
+.sh-curve-fill.is-preview { fill-opacity: 0.16; }
+.sh-curve-stroke { fill: none; stroke: var(--cc, var(--accent)); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.sh-curve-stroke.is-preview { stroke-width: 2; stroke-dasharray: 5 3; }
+
+.sh-peak-line { stroke: var(--cc, var(--accent)); stroke-width: 1.15; stroke-dasharray: 3 2.5; stroke-opacity: 0.88; }
+.sh-peak-dot { fill: var(--cc, var(--accent)); stroke: var(--bg); stroke-width: 1.8; }
+.sh-pill-mask { fill: var(--panel); }
+.sh-peak-bg { fill: color-mix(in srgb, var(--cc, var(--accent)) 22%, var(--panel)); stroke: var(--cc, var(--accent)); stroke-width: 1.1; }
+.sh-peak-txt { fill: var(--text); font-family: var(--mono); font-size: 9.6px; font-weight: 700; }
+
+.sh-scan-line { stroke: var(--ore-scan); stroke-width: 1.8; stroke-dasharray: 5 3; }
+.sh-scan-bg { fill: color-mix(in srgb, var(--ore-scan) 22%, var(--panel)); stroke: var(--ore-scan); stroke-width: 1.1; }
+.sh-scan-txt { fill: var(--ore-scan); font-family: var(--mono); font-size: 9.5px; font-weight: 750; }
+
+.sh-hover-line { stroke: var(--text); stroke-opacity: 0.72; stroke-width: 1.1; stroke-dasharray: 2.5 2.5; pointer-events: none; }
+.sh-hover-badge-bg { fill: var(--panel); stroke: var(--line-2); stroke-width: 1; pointer-events: none; }
+.sh-hover-badge-txt { fill: var(--text); font-family: var(--mono); font-size: 9.5px; font-weight: 700; pointer-events: none; }
+.sh-hover-dot { fill: var(--text); stroke: var(--cc, var(--accent)); stroke-width: 1.8; pointer-events: none; }
+.sh-hit { fill: transparent; cursor: crosshair; }
+
+/* Нижній рядок-індикатор сканера глибини Y */
+.ores-scanner-bar {
+  flex-shrink: 0;
+  padding: 6px 11px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.77rem;
+  min-height: 34px;
+}
+.ores-scanner-bar.is-locked {
+  background: color-mix(in srgb, var(--ore-scan) 10%, var(--panel));
+  border-top-color: color-mix(in srgb, var(--ore-scan) 45%, var(--line));
+}
+.ores-sc-y { font-family: var(--mono); font-weight: 750; color: var(--accent); white-space: nowrap; }
+.ores-scanner-bar.is-locked .ores-sc-y { color: var(--ore-scan); }
+.ores-sc-rock {
+  color: var(--text);
+  font-weight: 550;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ores-sc-rock.is-hint { color: var(--muted); font-weight: 450; }
+.ores-sc-cnt { margin-left: auto; font-family: var(--mono); font-size: 0.74rem; color: var(--muted); white-space: nowrap; }
+.ores-sc-dens {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ores-sc-step { display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; }
+.ores-sc-btn {
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--line-2);
+  background: var(--bg-2);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ores-sc-btn:hover { border-color: var(--ore-scan); color: var(--ore-scan); }
+
+/* Права колонка: список руд із вертикальними мініатюрами й інлайн-деталями */
+.ores-list-panel {
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.ores-list-head {
+  flex-shrink: 0;
+  padding: 9px 12px;
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ores-list-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ores-tb-search { flex: 1 1 175px; min-width: 140px; }
+.ores-tb-sel { width: auto; flex: 0 1 auto; max-width: 180px; }
+.ores-dis-sel { flex: 0 1 220px; width: auto; }
+
+.ores-list-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.ores-scan-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--ore-scan) 13%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--ore-scan) 45%, var(--line));
+  font-size: 0.79rem;
+  color: var(--text);
+}
+.ores-scan-banner strong { color: var(--ore-scan); font-family: var(--mono); }
+
+.ores-list-scroll {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   scrollbar-gutter: stable;
-  padding: 6px 12px 14px;
+  padding: 6px 10px 14px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
-.ores-map-item {
+.ores-card {
   border-radius: var(--radius-sm);
-  border: 1px solid transparent;
-  transition: border-color 0.14s ease, background 0.14s ease;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
 }
-
-.ores-map-item.is-open {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 5%, var(--bg-2));
+.ores-card:hover { border-color: var(--line-2); background: var(--panel-2); }
+.ores-card.is-pinned {
+  border-color: color-mix(in srgb, var(--pin-c, var(--accent)) 65%, var(--line));
+  box-shadow: inset 3px 0 0 var(--pin-c, var(--accent));
 }
+.ores-card.is-open { border-color: var(--accent); background: var(--panel); }
 
-.ores-map-row {
-  width: 100%;
-  padding: 6px 8px;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background 0.12s ease;
-}
-
-.ores-map-row:hover { background: var(--panel-hover); }
-.ores-map-item.is-open .ores-map-row { background: color-mix(in srgb, var(--accent) 11%, var(--bg-2)); }
-
-.ores-map-name {
+.ores-card-row {
   display: flex;
   align-items: center;
   gap: 9px;
-  min-width: 0;
+  padding: 6px 8px;
+  cursor: pointer;
 }
+.ores-card-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--radius-sm); }
 
-.ores-map-name-box {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
+/* Вертикальна мініатюра глибини біля кожної руди */
+.ores-mini-v { flex-shrink: 0; width: 14px; height: 38px; display: block; }
+.ores-mini-frame { fill: none; stroke: var(--line-2); stroke-width: 0.9; }
+.ores-mini-span { fill: var(--mc, var(--accent)); fill-opacity: 0.72; }
+.ores-mini-peak { fill: var(--text-strong); stroke: var(--mc, var(--accent)); stroke-width: 1.2; }
+.ores-mini-scan { stroke: var(--ore-scan); stroke-width: 1.5; }
 
-/* Повні назви без обрізання «...»: природний перенос, якщо коли-небудь вузько */
-.ores-map-title {
-  font-size: 0.85rem;
-  font-weight: 600;
+.ores-card-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ores-card-name {
+  font-size: 0.87rem;
+  font-weight: 630;
   line-height: 1.24;
   color: var(--text);
   overflow-wrap: break-word;
 }
-
-.ores-map-mod {
-  font-size: 0.72rem;
+.ores-card-sub {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+  font-size: 0.73rem;
   color: var(--muted);
-  line-height: 1.2;
+}
+.ores-mini-tag {
+  padding: 0 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--warn) 14%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--warn) 38%, transparent);
+  color: var(--warn);
+  font-size: 0.69rem;
+  font-weight: 600;
+}
+.ores-mini-tag.is-info {
+  background: color-mix(in srgb, var(--link) 13%, var(--panel));
+  border-color: color-mix(in srgb, var(--link) 38%, transparent);
+  color: var(--link);
 }
 
-.ores-map-bar { min-width: 0; }
-.ores-map-bar svg { display: block; width: 100%; height: auto; }
-
-.ores-map-y {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
+.ores-card-right { flex-shrink: 0; display: flex; align-items: center; gap: 7px; }
+.ores-card-ybox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
   font-family: var(--mono);
-  font-size: 0.76rem;
-  color: var(--muted);
   white-space: nowrap;
 }
+.ores-card-y { font-size: 0.76rem; font-weight: 650; color: var(--text); }
+.ores-card-pk { font-size: 0.7rem; color: var(--muted); }
+.ores-card.is-open .ores-card-pk { color: var(--accent); font-weight: 650; }
 
-.ores-map-item.is-open .ores-map-y { color: var(--accent); font-weight: 600; }
-.ores-map-chev { font-size: 0.8rem; transition: transform 0.16s ease; opacity: 0.75; }
-.ores-map-item.is-open .ores-map-chev { transform: rotate(180deg); opacity: 1; }
-
-/* Розгорнута картка-акордеон із горизонтальним графіком густини */
-.ores-inline-drawer {
-  display: grid;
-  grid-template-columns: minmax(0, 1.38fr) minmax(300px, 0.92fr);
-  gap: 16px;
-  align-items: start;
-  padding: 12px 14px 14px;
-  border-top: 1px solid var(--line);
-  border-left: 3px solid var(--accent);
-  background: var(--panel);
-  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+.ores-dens-pill {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.71rem;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--ore-scan) 16%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--ore-scan) 45%, transparent);
+  color: var(--ore-scan);
 }
 
+.ores-pin-btn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+}
+.ores-pin-btn:hover { border-color: var(--accent); color: var(--text); }
+.ores-pin-btn.is-pinned {
+  border-color: var(--pin-c, var(--accent));
+  background: color-mix(in srgb, var(--pin-c, var(--accent)) 20%, var(--panel));
+  color: var(--pin-c, var(--accent));
+}
+.ores-pin-svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ores-pin-btn.is-pinned .ores-pin-svg { fill: color-mix(in srgb, currentColor 28%, transparent); }
+
+.ores-chev { font-size: 0.78rem; color: var(--muted); transition: transform 0.16s ease; }
+.ores-card.is-open .ores-chev { transform: rotate(180deg); color: var(--accent); }
+
+/* Інлайн-деталь під рядком руди («Пам'ятка шахтаря + жили + блоки») */
+.ores-card-drawer {
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.ores-drawer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ores-drawer-sub { font-size: 0.76rem; color: var(--muted); }
+.ores-drawer-acts { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ores-drawer-acts .btn { text-decoration: none; }
+
+/* Standalone-картка руди у режимі «Усі виміри» */
 .ores-inline-drawer.is-standalone {
-  grid-template-columns: minmax(0, 1.12fr) minmax(420px, 1fr);
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(360px, 1fr);
+  gap: 16px;
+  align-items: start;
+  background: var(--panel);
   border: 1px solid var(--line);
   border-left: 3px solid var(--accent);
   border-radius: var(--radius);
   padding: 16px;
 }
 
-.ores-inline-drawer .soc-sp-table { font-size: 0.76rem; }
-.ores-inline-drawer .soc-sp-table th,
-.ores-inline-drawer .soc-sp-table td { padding: 5px 6px; }
-
-.ores-drawer-chart {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-
-.ores-drawer-chart .soc-svg.soc-svg-horiz { max-width: none; }
-
-.ores-drawer-info {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-}
-
-.ores-drawer-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
+.ores-drawer-chart { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ores-drawer-info { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ores-drawer-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .ores-drawer-title-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
 .ores-drawer-name { font-size: 1.05rem; font-weight: 700; line-height: 1.25; }
 .ores-drawer-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .ores-drawer-actions .btn { text-decoration: none; }
-
 .ores-hero-pills { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 
 .ores-drawer-sec {
@@ -609,16 +852,12 @@
 }
 
 .ores-drawer-sec-title {
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.03em;
   color: var(--muted);
 }
-
-.ores-spawn-list { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 5px; font-size: 0.83rem; }
-.ores-spawn-main { color: var(--text); }
-.ores-flags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
 
 .ores-blocks-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .ores-block-row {
@@ -647,7 +886,7 @@
 }
 
 /* ============================================================================
-   РЕЖИМ B: «УСІ ВИМІРИ» (список 132 руд без обрізань зліва + 8 карток / графік справа)
+   РЕЖИМ B: «УСІ ВИМІРИ» (список 132 руд зліва + 8 карток із текстурами / картка руди)
    ============================================================================ */
 .ores-layout {
   flex: 1 1 auto;
@@ -709,22 +948,8 @@
 }
 
 .ores-row-mid { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-
-/* Повна назва на всю ширину рядка, без обрізання «...» */
-.ores-row-name {
-  font-size: 0.85rem;
-  font-weight: 600;
-  line-height: 1.24;
-  overflow-wrap: break-word;
-}
-
-.ores-row-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
+.ores-row-name { font-size: 0.85rem; font-weight: 600; line-height: 1.24; overflow-wrap: break-word; }
+.ores-row-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .ores-row-mod { font-size: 0.72rem; color: var(--muted); }
 .ores-row-y { flex-shrink: 0; font-family: var(--mono); font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
 .ores-row.on .ores-row-y { color: var(--accent); font-weight: 600; }
@@ -809,7 +1034,6 @@
   gap: 12px;
   overflow: hidden;
 }
-
 .ores-extra-head {
   flex-shrink: 0;
   display: flex;
@@ -822,8 +1046,6 @@
 .ores-extra-head p { margin: 0; max-width: 780px; }
 .ores-extra-tools { display: flex; gap: 8px; flex-wrap: wrap; min-width: 260px; flex: 0 1 420px; }
 .ores-extra-tools .ores-search { flex: 1 1 200px; }
-.ores-extra-tools .ores-sel { flex: 0 1 190px; }
-
 .ores-extra-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-right: 4px; padding-bottom: 12px; }
 .ores-extra-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
 .ores-spec-card { padding: 13px 15px; display: flex; flex-direction: column; gap: 8px; }
@@ -845,34 +1067,43 @@
 .ores-dis-reason { color: var(--warn); margin-top: 2px; }
 .ores-dis-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-/* Ноутбуки й вузькі екрани */
+/* ============================================================================
+   АДАПТИВ: НОУТБУКИ (1366 / 1280) ТА МОБІЛЬНІ (390) — 0 PX ГОРИЗОНТАЛЬНОГО СКРОЛУ
+   ============================================================================ */
 @media (max-width: 1440px) {
+  .view.ores-view { padding: 8px 14px 10px; }
+  .ores-split { grid-template-columns: minmax(405px, 46.5%) minmax(0, 1fr); gap: 14px; }
   .ores-layout { grid-template-columns: 300px minmax(0, 1fr); gap: 14px; }
-  .ores-map-ruler,
-  .ores-map-row { grid-template-columns: 248px minmax(0, 1fr) 104px; gap: 10px; }
+  .ores-dpill { padding: 3px 7px; font-size: 0.76rem; }
 }
 
-@media (max-width: 1260px) {
+@media (max-width: 1320px) {
+  .ores-split { grid-template-columns: minmax(380px, 45.5%) minmax(0, 1fr); gap: 12px; }
   .ores-layout { grid-template-columns: 270px minmax(0, 1fr); gap: 12px; }
-  .ores-inline-drawer,
   .ores-inline-drawer.is-standalone { grid-template-columns: minmax(0, 1fr); }
   .ores-dim-group.is-right { margin-left: 0; }
 }
 
 @media (max-width: 980px) {
   .ores-body,
+  .ores-split,
   .ores-layout,
-  .ores-map-shell,
+  .ores-shaft-panel,
+  .ores-list-panel,
   .ores-extra-page { overflow: visible; height: auto; }
+  .ores-split { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .ores-shaft-stage { height: 400px; min-height: 400px; }
+  svg.ores-link-svg { display: none; }
   .ores-layout { grid-template-columns: minmax(0, 1fr); }
   .ores-aside { height: auto; max-height: 380px; }
   .ores-main,
-  .ores-map-scroll,
+  .ores-list-scroll,
   .ores-extra-scroll { height: auto; overflow: visible; }
-  .ores-map-ruler,
-  .ores-map-row { grid-template-columns: 165px minmax(0, 1fr) 86px; gap: 8px; }
-  .ores-dim-toolbar { justify-content: flex-start; flex: 1 1 100%; }
-  .ores-tb-search { max-width: none; }
+  .ores-tb-search { flex: 1 1 100%; }
   .ores-tb-sel { flex: 1 1 120px; max-width: none; }
-  .ores-map-hint { display: none; }
+  .ores-scanner-bar { flex-wrap: wrap; }
+  .ores-sc-cnt { margin-left: 0; }
+  .ores-extra-grid { grid-template-columns: minmax(0, 1fr); }
+  .ores-dim-grid { grid-template-columns: minmax(0, 1fr); }
+  .ores-extra-tools { min-width: 0; flex: 1 1 100%; }
 }

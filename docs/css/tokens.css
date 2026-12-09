@@ -53,6 +53,35 @@
   --chain-6: #2dd4bf;
   --chain-7: #ff6b6b;
   --chain-ink: #10131a;
+
+  /* G10: Атлас руд (#/ores) і вертикальні геологічні розрізи Terraria (#/mod, #/assistant) */
+  --ore-cmp-0: var(--accent);
+  --ore-cmp-1: var(--link);
+  --ore-cmp-2: var(--x-held);
+  --ore-scan: var(--ok);
+  --ore-veil-dark: rgb(11 15 20 / 56%);
+  --ore-veil-light-rock: rgb(11 15 20 / 66%);
+  --ore-core-veil: rgb(11 15 20 / 12%);
+  --ore-sky-top: #0c1f3c;
+  --ore-sky-bot: #1d4269;
+  --ore-sky-cloud: rgb(255 255 255 / 11%);
+  --ore-other-sky-top: #261210;
+  --ore-other-sky-bot: #47251a;
+  --ore-end-sky-top: #0c0716;
+  --ore-end-sky-bot: #1f1336;
+  --ore-moon-sky-top: #05070e;
+  --ore-moon-sky-bot: #111829;
+  --ore-lava-top: rgb(249 115 22 / 22%);
+  --ore-lava-bot: rgb(234 88 12 / 48%);
+  --ore-water-top: rgb(56 189 248 / 18%);
+  --ore-water-bot: rgb(14 116 144 / 42%);
+  --ore-void-top: rgb(139 92 246 / 16%);
+  --ore-void-bot: rgb(24 10 46 / 82%);
+  --ore-tag-bg: rgb(11 15 20 / 76%);
+  --ore-tag-line: rgb(255 255 255 / 16%);
+  --ore-tag-txt: #eef3f8;
+  --ore-wealth-fill: rgb(250 204 21 / 14%);
+  --ore-wealth-stroke: rgb(250 204 21 / 38%);
 }
 
 [data-theme="light"] {
@@ -97,4 +126,33 @@
 
   /* K14: кольори зон бази — контрастні на світлому тлі */
   --zone-3: #7c3aed; --zone-5: #0f766e;
+
+  /* G10: Атлас руд і вертикальні геологічні розрізи на світлому тлі «Slate Paper» */
+  --ore-cmp-0: var(--accent);
+  --ore-cmp-1: var(--link);
+  --ore-cmp-2: var(--zone-3);
+  --ore-scan: var(--ok);
+  --ore-veil-dark: rgb(248 250 252 / 56%);
+  --ore-veil-light-rock: rgb(248 250 252 / 46%);
+  --ore-core-veil: rgb(255 255 255 / 4%);
+  --ore-sky-top: #bae6fd;
+  --ore-sky-bot: #e0f2fe;
+  --ore-sky-cloud: rgb(255 255 255 / 72%);
+  --ore-other-sky-top: #fed7aa;
+  --ore-other-sky-bot: #ffedd5;
+  --ore-end-sky-top: #ddd6fe;
+  --ore-end-sky-bot: #ede9fe;
+  --ore-moon-sky-top: #cbd5e1;
+  --ore-moon-sky-bot: #e2e8f0;
+  --ore-lava-top: rgb(234 88 12 / 14%);
+  --ore-lava-bot: rgb(234 88 12 / 30%);
+  --ore-water-top: rgb(2 132 199 / 12%);
+  --ore-water-bot: rgb(2 132 199 / 26%);
+  --ore-void-top: rgb(124 58 237 / 14%);
+  --ore-void-bot: rgb(109 40 217 / 28%);
+  --ore-tag-bg: rgb(255 255 255 / 88%);
+  --ore-tag-line: rgb(15 23 42 / 18%);
+  --ore-tag-txt: #0f172a;
+  --ore-wealth-fill: rgb(168 77 8 / 12%);
+  --ore-wealth-stroke: rgb(168 77 8 / 38%);
 }

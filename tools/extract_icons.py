@@ -1,7 +1,8 @@
 # Іконки предметів і блоків для сайту: ID з content/ (поля icons / icon) → docs/img/items/<ns>/<path>.png (64 px) + raw/icons_auto.json.
 # Предмет (item/generated, шари layer0..n) — піксельна копія з відтінками; блок (елементи моделі) — ізометричний кубик (верх, північ, захід),
 # рослини-хрестики й «особливі» моделі (скрині тощо) — плоска текстура (kind: approx). Анімовані текстури — перший кадр.
-# Запуск з atm11_guide:  python3 -I tools/extract_icons.py [ns:id ...]      — без аргументів: усі ID з content/
+# Запуск з atm11_guide:  python3 -I tools/extract_icons.py [ns:id ...]      — без аргументів: усі ID з content/ + текстури порід strata
+#                        python3 -I tools/extract_icons.py --strata         — лише плоскі 16×16 текстури порід шарів → docs/img/strata/ (G10)
 #                        python3 -I tools/extract_icons.py --quests [--redo RX] — іконки квестів (docs/data/quests/*.json), відсутні → raw/icons_missing_quests.txt; --redo — перемалювати ID за regex
 #                        python3 -I tools/extract_icons.py --find <regex>   — пошук ID предметів у збірці (напр. --find "occultism:.*chalk")
 # Предмети з власними «завантажувачами» моделей (Sophisticated*, Geckolib…) — ручні заміни в content/icons_override.json:
@@ -13,10 +14,10 @@
 # Джерела (перше знайдене перемагає): minecraft/kubejs/assets → jar модів → клієнтський jar Minecraft (common.CLIENT_JARS).
 import os, sys, glob, zipfile, json, io, re, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import MODS, MC, UA, RAW, DOCS, CONTENT, CLIENT_JARS, jload, jsave, quest_item_ids, ore_icon_ids
+from common import MODS, MC, UA, RAW, DOCS, CONTENT, CLIENT_JARS, jload, jsave, quest_item_ids, ore_icon_ids, strata_block_ids
 from PIL import Image, ImageDraw
 
-OUT = os.path.join(DOCS, 'img', 'items'); S = 128; FINAL = 64          # малюємо 128 px → зменшуємо до 64 (згладжені краї)
+OUT = os.path.join(DOCS, 'img', 'items'); STRATA_OUT = os.path.join(DOCS, 'img', 'strata'); S = 128; FINAL = 64          # малюємо 128 px → зменшуємо до 64 (згладжені краї)
 GRASS, FOLIAGE = (124, 189, 107), (89, 174, 48)
 FLAT_PARENTS = ('item/generated', 'item/handheld', 'builtin/generated', 'item/handheld_rod', 'item/handheld_mace')
 
@@ -358,6 +359,66 @@ def quest_ids():
     """ID іконок вкладки «Квести» (після extract_quests.py) — одне правило з build_chapters.py: common.quest_item_ids (K25: з предметами нагород)."""
     return quest_item_ids(os.path.join(DOCS, 'data'))
 
+def render_side_tile(src, block_id):
+    """G10: плоска 16×16 бічна текстура блока породи для вертикального геологічного розрізу Terraria.
+    Універсально композитить усі бічні грані елементів моделі з урахуванням tintindex (напр. grass_block_side + grass_block_side_overlay)."""
+    ns, p = rl(block_id)
+    item_def = src.json(f'assets/{ns}/items/{p}.json')
+    tints = []
+    if item_def:
+        r = pick(item_def.get('model'))
+        if r:
+            tints = [tint_of(t) for t in (r[1] or [])]
+    tex, els, _ = model(src, f'{ns}:block/{p}')
+    base = None
+    if els:
+        for e in els:
+            if not isinstance(e, dict):
+                continue
+            fc = (e.get('faces') or {}).get('north') or (e.get('faces') or {}).get('south') or (e.get('faces') or {}).get('west')
+            if not fc:
+                continue
+            tref = tex_ref(tex, fc.get('texture', ''))
+            im = texture(src, tref)
+            if im is None:
+                continue
+            if 'tintindex' in fc:
+                ti = fc.get('tintindex') or 0
+                c = tints[ti] if ti < len(tints) and tints[ti] else (FOLIAGE if 'leaves' in (tref or '') else GRASS if re.search(r'grass|fern|lily', tref or '') else None)
+                im = tinted(im, c)
+            if base is None:
+                base = im.copy()
+            else:
+                if im.size != base.size:
+                    im = im.resize(base.size, Image.NEAREST)
+                base = Image.alpha_composite(base, im)
+    if base is None:
+        for k in ('side', 'north', 'all', 'texture', 'particle'):
+            im = texture(src, tex_ref(tex, k))
+            if im is not None:
+                base = im
+                break
+    if base is None:
+        base = texture(src, f'{ns}:block/{p}')
+    return base
+
+def extract_strata(src):
+    """Витягує плоскі піксельні текстури всіх порід шарів із strata_block_ids() у docs/img/strata/<ns>/<path>.png."""
+    ids = sorted(strata_block_ids())
+    ok, miss = 0, []
+    for bid in ids:
+        ns, p = rl(bid)
+        im = render_side_tile(src, bid)
+        if im is None:
+            miss.append(bid)
+            continue
+        out = os.path.join(STRATA_OUT, ns, p + '.png')
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        im.save(out, optimize=True)
+        ok += 1
+    print(f'текстур порід (strata): {ok} з {len(ids)}' + (f' | немає: {", ".join(miss)}' if miss else ''))
+    return ok, miss
+
 def sources():
     src = Src(); src.add_dir(os.path.join(MC, 'kubejs'))
     for j in sorted(glob.glob(os.path.join(MODS, '*.jar'))): src.add_zip(j)
@@ -373,6 +434,9 @@ def main():
         for n in sorted(src.idx):
             m = re.match(r'assets/([^/]+)/items/(.+)\.json$', n)
             if m and rx.search(f'{m[1]}:{m[2]}'): print(f'{m[1]}:{m[2]}', '—', nm.get(f'{m[1]}:{m[2]}', {}).get('uk', ''))
+        return
+    if args[:1] == ['--strata']:
+        extract_strata(src)
         return
     qmode = args[:1] == ['--quests']
     ids = sorted(quest_ids() if qmode else (set(norm(a) for a in args) or wanted())); nm = names()
@@ -399,4 +463,6 @@ def main():
           '| наближених', sum(1 for i in ids if db.get(i, {}).get('kind') == 'approx'), '| немає', len(miss))
     if left: print(f'!! не встигли: {left} — запустіть ще раз (продовжить з місця зупинки)')
     for m in miss[:15]: print('  !!', m)
+    if not qmode and not args:
+        extract_strata(src)
 if __name__ == '__main__': main()

@@ -13,7 +13,7 @@ import { renderJarvisTab, updateComponentsState } from '../components/jarvis-car
 import { renderSlotsAndKeysTab } from './assistant/slots-view.js';
 import { kpi, countSlotItems, renderNextTab, renderLogTab } from './assistant/tabs.js';
 import { createUnifiedChatView } from './assistant/chat-feed.js';
-import { buildLocalOreChartsFromHits } from '../components/ore-chart.js';
+import { buildLocalOreChartsFromHits, registerStrataMeta } from '../components/ore-chart.js';
 import { prepareImageFromBlob, prepareF2FromBridge, createVoiceDictation, toggleSpeakAnswer, stopSpeaking } from './assistant/vision-voice.js';
 
 function nowHHMM() {
@@ -23,6 +23,7 @@ function nowHHMM() {
 
 /** @param {HTMLElement} el @param {string[]} _p @param {Store} s */
 export async function render(el, _p, s) {
+  registerStrataMeta(s.oresData?.meta);
   const qs = new URLSearchParams(location.hash.split('?')[1] || '');
   const initialQ = qs.get('q') || '';
   const st = {

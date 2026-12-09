@@ -3,7 +3,7 @@
 # Запуск з atm11_guide: py -X utf8 -I tools/check_ores.py
 import os, sys, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import DATA, RAW, jload
+from common import DATA, DOCS, RAW, jload
 
 def run():
     path = os.path.join(DATA, 'ores.json')
@@ -114,6 +114,10 @@ def run():
             assert st['y_min'] <= st['y_max'], f'{did}: stratum y_min > y_max'
             if i > 0:
                 assert st['y_min'] == strata[i - 1]['y_max'] + 1, f'{did}: розрив у strata між {strata[i-1]["y_max"]} і {st["y_min"]}'
+            if st.get('block'):
+                ns, _, bp = st['block'].partition(':')
+                tp = os.path.join(DOCS, 'img', 'strata', ns, bp + '.png')
+                assert os.path.isfile(tp) and os.path.getsize(tp) > 0, f'{did}: відсутня плоска текстура породи {tp} (tools/extract_icons.py --strata)'
         for lm in p.get('landmarks') or []:
             assert info['y_min'] <= lm['y'] <= info['y_max'], f'{did}: landmark поза межами Y ({lm})'
     assert dims['allthemodium:mining']['profile']['kind'] == 'flat' and dims['allthemodium:mining']['profile']['surface_y'] == 252

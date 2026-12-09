@@ -144,7 +144,7 @@ function renderModOres(s, modId, ores, specials, disabled, miningLayers) {
     const drawChart = () => {
       if (!opened || !cardData) { mount(chartSlot); return; }
       const c = buildOreChartCard(o, oresMeta, { preferredDim: dims[activeDimIdx]?.dimId || null });
-      mount(chartSlot, c ? oreChartAccordion([c], { autoOpen: true, headless: true, hideSpawns: true, hideDimTabs: true, orientation: 'horizontal' }) : null);
+      mount(chartSlot, c ? oreChartAccordion([c], { autoOpen: true, headless: true, hideSpawns: true, hideDimTabs: true }) : null);
     };
 
     const drawDimContent = () => {

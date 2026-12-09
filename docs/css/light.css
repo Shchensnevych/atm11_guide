@@ -769,12 +769,21 @@
   filter: drop-shadow(0 1px 1px rgb(15 23 42 / 14%));
 }
 
-/* --- Атлас руд і вимірів (#/ores, K44) --- */
+/* --- Атлас руд і вимірів (#/ores, K44 → G10) --- */
 [data-theme="light"] .ores-dim-bar,
-[data-theme="light"] .ores-aside {
+[data-theme="light"] .ores-aside,
+[data-theme="light"] .ores-shaft-panel,
+[data-theme="light"] .ores-list-panel {
   background: #ffffff;
   border-color: var(--line);
   box-shadow: 0 1px 4px rgb(15 23 42 / 5%);
+}
+[data-theme="light"] .ores-shaft-head,
+[data-theme="light"] .ores-list-head {
+  background: #f8fafc;
+}
+[data-theme="light"] .ores-shaft-stage {
+  background: #eef2f7;
 }
 [data-theme="light"] .ores-search,
 [data-theme="light"] .ores-sel {
@@ -801,33 +810,54 @@
   background: #f8fafc;
   box-shadow: 0 4px 14px rgb(15 23 42 / 9%);
 }
+[data-theme="light"] .ores-card {
+  background: #ffffff;
+  border-color: #e2e8f0;
+}
+[data-theme="light"] .ores-card:hover {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}
+[data-theme="light"] .ores-card.is-open {
+  background: #fffdf7;
+  border-color: var(--accent);
+}
+[data-theme="light"] .ores-card-drawer {
+  background: #ffffff;
+}
+[data-theme="light"] .ores-tool-btn,
+[data-theme="light"] .ores-pin-btn,
+[data-theme="light"] .ores-sc-btn {
+  background: #ffffff;
+  border-color: #cbd5e1;
+}
+[data-theme="light"] .ores-tool-btn:hover:not(:disabled),
+[data-theme="light"] .ores-pin-btn:hover {
+  background: #f8fafc;
+  border-color: var(--accent);
+}
+[data-theme="light"] .ores-block-row {
+  background: #f8fafc;
+  border-color: var(--line);
+}
+[data-theme="light"] .sh-curve-fill { fill-opacity: 0.24; }
+[data-theme="light"] .sh-peak-bg { fill: color-mix(in srgb, var(--cc, var(--accent)) 14%, #ffffff); }
 [data-theme="light"] .ore-ic {
   background: #f1f5f9;
   border-color: #cbd5e1;
 }
 [data-theme="light"] .ore-ic img,
 [data-theme="light"] .ores-dcard-icons img,
-[data-theme="light"] .ores-stratum-ic,
+[data-theme="light"] .ores-cmp-ic,
 [data-theme="light"] .ores-block-ic {
   filter: drop-shadow(0 1px 1px rgb(15 23 42 / 14%));
 }
 [data-theme="light"] .ores-row.on {
   background: color-mix(in srgb, var(--accent) 12%, #ffffff);
 }
-[data-theme="light"] .ores-map-shell {
-  background: #ffffff;
-  border-color: var(--line);
-  box-shadow: 0 1px 4px rgb(15 23 42 / 5%);
-}
-[data-theme="light"] .ores-map-head {
-  background: #f8fafc;
-}
-[data-theme="light"] .ores-inline-drawer {
+[data-theme="light"] .ores-inline-drawer.is-standalone {
   background: #ffffff;
   box-shadow: 0 4px 16px rgb(15 23 42 / 7%);
-}
-[data-theme="light"] .ores-map-item.is-open {
-  background: #fffbeb;
 }
 [data-theme="light"] .ores-dd-btn {
   background: #ffffff;
